@@ -1,0 +1,1277 @@
+<title>تيليجرام بيد مساعدك</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a calm night "manual": one wide reading column, full-width bands for the big moments,
+   a sticky slim bar with the sections and the theme switch. */
+@font-face{font-family:"Thmanyah Display";src:url("fonts/thmanyahserifdisplay-Bold.otf") format("opentype");font-weight:700;font-display:swap}
+@font-face{font-family:"Thmanyah Text";src:url("fonts/thmanyahseriftext-Regular.otf") format("opentype");font-weight:400;font-display:swap}
+@font-face{font-family:"Thmanyah Text";src:url("fonts/thmanyahseriftext-Medium.otf") format("opentype");font-weight:500;font-display:swap}
+@font-face{font-family:"Thmanyah Text";src:url("fonts/thmanyahseriftext-Bold.otf") format("opentype");font-weight:700;font-display:swap}
+@font-face{font-family:"Thmanyah Sans";src:url("fonts/thmanyahsans-Regular.otf") format("opentype");font-weight:400;font-display:swap}
+@font-face{font-family:"Thmanyah Sans";src:url("fonts/thmanyahsans-Medium.otf") format("opentype");font-weight:500;font-display:swap}
+@font-face{font-family:"Thmanyah Sans";src:url("fonts/thmanyahsans-Bold.otf") format("opentype");font-weight:700;font-display:swap}
+
+:root{
+  --ground:#10141b; --band:#141a23; --panel:#19202b; --line:#27303d;
+  --ink:#ece6da; --soft:#b9b4aa; --mute:#8b919b;
+  --brass:#c9a56b; --brass-ink:#1b150b; --sea:#6fa3b8;
+  --ok:#7fb59a; --warn:#d6a45c; --risk:#d58b7c;
+  --shadow:0 30px 60px -30px rgba(0,0,0,.55);
+  --display:"Thmanyah Display","Thmanyah Text",Georgia,serif;
+  --text:"Thmanyah Text","Thmanyah Sans",Georgia,serif;
+  --ui:"Thmanyah Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){
+  --ground:#e8e4dc; --band:#dfdad0; --panel:#f1eee8; --line:#cdc6b9;
+  --ink:#1b2029; --soft:#454b55; --mute:#6c707a;
+  --brass:#8a6631; --brass-ink:#fbf6ec; --sea:#2f6b82;
+  --ok:#3f7a5c; --warn:#94651f; --risk:#9d4c3e;
+  --shadow:0 30px 60px -34px rgba(40,30,10,.35); color-scheme:light}}
+:root[data-theme="light"]{
+  --ground:#e8e4dc; --band:#dfdad0; --panel:#f1eee8; --line:#cdc6b9;
+  --ink:#1b2029; --soft:#454b55; --mute:#6c707a;
+  --brass:#8a6631; --brass-ink:#fbf6ec; --sea:#2f6b82;
+  --ok:#3f7a5c; --warn:#94651f; --risk:#9d4c3e;
+  --shadow:0 30px 60px -34px rgba(40,30,10,.35); color-scheme:light}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{background:var(--ground);color:var(--ink);font-family:var(--text);font-size:1.06rem;line-height:1.95;direction:rtl;text-align:right;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--ground)}
+a{color:var(--brass)}
+bdi.lt,.lt{font-family:var(--mono);font-size:.88em;direction:ltr;unicode-bidi:isolate}
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1080px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.read{max-width:68ch}
+
+/* bar */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:color-mix(in srgb,var(--ground) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:18px;padding-block:10px}
+.brand{font-family:var(--display);font-size:1.15rem;white-space:nowrap}
+.brand span{color:var(--brass)}
+.nav{display:flex;gap:16px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;font-family:var(--ui);font-size:.92rem}
+.nav::-webkit-scrollbar{display:none}
+.nav a{color:var(--soft);text-decoration:none;white-space:nowrap;padding-block:4px}
+.nav a:hover{color:var(--ink)}
+.theme{font-family:var(--ui);font-size:.85rem;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;white-space:nowrap}
+.theme:hover{border-color:var(--brass)}
+
+/* type */
+h1,h2,h3{font-family:var(--display);font-weight:700;text-wrap:balance;line-height:1.35;margin:0}
+h1{font-size:clamp(2.3rem,6.2vw,4.4rem);letter-spacing:-.005em}
+h2{font-size:clamp(1.7rem,3.6vw,2.5rem)}
+h3{font-size:1.28rem}
+p{margin:0}
+.eyebrow{font-family:var(--ui);font-size:.85rem;color:var(--brass);letter-spacing:.02em;font-weight:500}
+.lede{font-size:1.2rem;color:var(--soft);line-height:1.9}
+section{padding-block:clamp(56px,9vw,110px)}
+.sec-head{display:grid;gap:14px;margin-bottom:38px}
+.band{background:var(--band);border-block:1px solid var(--line)}
+
+/* hero */
+.hero{padding-block:clamp(48px,8vw,96px) 40px}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center}
+.hero-text{display:grid;gap:22px;min-width:0}
+.hero h1 em{font-style:normal;color:var(--brass)}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
+.btn{font-family:var(--ui);font-weight:500;font-size:1rem;border-radius:12px;padding:12px 20px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;gap:10px}
+.btn.main{background:var(--brass);color:var(--brass-ink);border-color:var(--brass)}
+.btn:hover{transform:translateY(-1px)}
+.btn{transition:transform .2s ease}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;font-family:var(--ui);font-size:.92rem;color:var(--mute)}
+.facts b{color:var(--ink);font-weight:500}
+.diagram{min-width:0}
+.diagram svg{width:100%;height:auto;display:block}
+.diagram .node{fill:var(--panel);stroke:var(--line)}
+.diagram .hub{fill:var(--brass)}
+.diagram .t{fill:var(--ink);font-family:var(--ui);font-size:15px}
+.diagram .s{fill:var(--mute);font-family:var(--ui);font-size:12px}
+.diagram .ht{fill:var(--brass-ink);font-family:var(--ui);font-size:15px;font-weight:700}
+.diagram .wire{stroke:var(--brass);stroke-width:1.5;fill:none;stroke-dasharray:4 6}
+.diagram .flow{stroke:var(--sea);stroke-width:2;fill:none;stroke-dasharray:2 14;animation:flow 2.4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-32}}
+
+/* idea */
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.trio > div{background:var(--panel);padding:26px;display:grid;gap:10px;align-content:start;min-width:0}
+.trio .k{font-family:var(--ui);font-size:.82rem;color:var(--brass)}
+.trio p{color:var(--soft)}
+.note{margin-top:28px;display:flex;gap:14px;align-items:flex-start;color:var(--soft);font-size:1rem}
+.note .dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--sea);margin-top:.75em}
+
+/* use cases */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
+.chip{font-family:var(--ui);font-size:.9rem;background:transparent;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--ground);border-color:var(--ink)}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.case{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;gap:12px;align-content:start;min-width:0}
+.case .who{font-family:var(--ui);font-size:.82rem;color:var(--mute);display:flex;justify-content:space-between;gap:10px}
+.case .who .path{color:var(--sea)}
+.case p{color:var(--soft);font-size:.98rem}
+.say{font-family:var(--ui);font-size:.92rem;background:var(--ground);border-radius:10px;padding:10px 14px;color:var(--ink);border-inline-start:2px solid var(--brass)}
+.say::before{content:"تقول له: ";color:var(--brass)}
+.case.idea{border-style:dashed}
+.case.idea .who span:first-child::after{content:" · فكرة";color:var(--brass)}
+
+/* paths */
+.paths{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.path-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px;display:grid;gap:14px;align-content:start;min-width:0}
+.path-card.best{border-color:var(--brass);box-shadow:var(--shadow)}
+.tag{font-family:var(--ui);font-size:.78rem;color:var(--brass-ink);background:var(--brass);border-radius:999px;padding:2px 10px;justify-self:start}
+.path-card ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;color:var(--soft);font-size:.97rem}
+.path-card li{display:flex;gap:10px}
+.path-card li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;margin-top:.8em;background:var(--ok)}
+.path-card li.no::before{background:var(--risk)}
+.table-box{overflow-x:auto;margin-top:30px;border:1px solid var(--line);border-radius:16px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-family:var(--ui);font-size:.94rem}
+th,td{padding:13px 16px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th{color:var(--mute);font-weight:500;background:var(--band)}
+td:first-child{color:var(--ink);font-weight:500}
+td{color:var(--soft)}
+tr:last-child td{border-bottom:0}
+.y{color:var(--ok)} .n{color:var(--risk)}
+
+/* how */
+.how{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+.how > div{min-width:0;display:grid;gap:18px}
+.tools{display:grid;gap:12px}
+.tool{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.tool code{grid-row:span 2;font-family:var(--mono);font-size:.85rem;color:var(--brass);direction:ltr;align-self:center;min-width:7.5em}
+.tool b{font-family:var(--ui);font-weight:500}
+.tool span{color:var(--soft);font-size:.95rem}
+.flowline{display:grid;gap:0}
+.fl{display:grid;grid-template-columns:34px 1fr;gap:14px;position:relative;padding-bottom:22px}
+.fl::before{content:"";position:absolute;right:16px;top:30px;bottom:0;width:1px;background:var(--line)}
+.fl:last-child::before{display:none}
+.fl i{font-style:normal;width:34px;height:34px;border-radius:50%;border:1px solid var(--brass);color:var(--brass);display:grid;place-items:center;font-family:var(--ui);font-size:.9rem;background:var(--ground)}
+.fl p{color:var(--soft)}
+.fl b{color:var(--ink);font-family:var(--ui);font-weight:500;display:block}
+
+/* steps */
+.app-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:30px}
+.steps{display:grid;gap:22px;counter-reset:s}
+.step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:30px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:28px}
+.step-text{display:grid;gap:12px;min-width:0}
+.step-text .num{font-family:var(--display);font-size:2.2rem;color:var(--brass);line-height:1}
+.step-text p{color:var(--soft)}
+.you{font-family:var(--ui);font-size:.82rem;color:var(--warn);border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);border-radius:999px;padding:2px 10px;justify-self:start}
+.shot{min-width:0}
+.cmd{font-family:var(--mono);font-size:.86rem;direction:ltr;text-align:left;background:var(--ground);border:1px solid var(--line);border-radius:10px;padding:10px 14px;overflow-x:auto;white-space:pre;color:var(--ink)}
+/* mock windows */
+.win{border-radius:14px;border:1px solid var(--line);background:var(--ground);overflow:hidden;box-shadow:var(--shadow)}
+.win-top{display:flex;align-items:center;gap:6px;padding:9px 12px;border-bottom:1px solid var(--line);background:var(--band);font-family:var(--ui);font-size:.78rem;color:var(--mute)}
+.win-top i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.win-top span{margin-inline-start:auto}
+.term{font-family:var(--mono);font-size:.82rem;line-height:1.75;direction:ltr;text-align:left;padding:14px 16px;white-space:pre-wrap;color:var(--soft)}
+.term .p{color:var(--sea)} .term .a{color:var(--ink)} .term .g{color:var(--ok)} .term .h{color:var(--mute)}
+.chat{padding:14px;display:grid;gap:8px;font-family:var(--ui);font-size:.88rem}
+.bub{max-width:85%;padding:8px 12px;border-radius:14px;line-height:1.6}
+.bub.me{justify-self:start;background:var(--sea);color:var(--ground);border-end-start-radius:4px}
+.bub.them{justify-self:end;background:var(--panel);border:1px solid var(--line);border-end-end-radius:4px;color:var(--ink)}
+.bub .lt{font-size:.86em}
+.form{padding:16px;display:grid;gap:10px;font-family:var(--ui);font-size:.86rem;direction:ltr;text-align:left}
+.form label{color:var(--mute);font-size:.78rem}
+.form .f{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--panel);color:var(--ink);font-family:var(--mono);font-size:.82rem}
+.form .f.blur{color:transparent;text-shadow:0 0 7px var(--soft)}
+.dialog{padding:18px;display:grid;gap:12px;font-family:var(--ui);font-size:.9rem}
+.dialog .q{color:var(--ink)}
+.dialog .opt{border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--soft)}
+.dialog .opt.pick{border-color:var(--brass);color:var(--ink);background:color-mix(in srgb,var(--brass) 12%,transparent)}
+.json{font-family:var(--mono);font-size:.8rem;line-height:1.7;direction:ltr;text-align:left;padding:14px 16px;white-space:pre;overflow-x:auto;color:var(--soft)}
+.json .k{color:var(--sea)} .json .v{color:var(--brass)}
+
+/* security */
+.sec-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.risk{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;gap:10px;min-width:0}
+.risk .lvl{font-family:var(--ui);font-size:.8rem;display:flex;align-items:center;gap:8px;color:var(--mute)}
+.risk .lvl::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--risk)}
+.risk.mid .lvl::before{background:var(--warn)}
+.risk.low .lvl::before{background:var(--ok)}
+.risk p{color:var(--soft);font-size:.98rem}
+.risk .fix{font-family:var(--ui);font-size:.92rem;color:var(--ink)}
+.risk .fix::before{content:"الحماية: ";color:var(--ok)}
+
+/* needs + faq */
+.needs{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.need{border-top:1px solid var(--brass);padding-top:16px;display:grid;gap:6px;min-width:0}
+.need b{font-family:var(--ui);font-weight:500}
+.need span{color:var(--soft);font-size:.96rem}
+.faq{display:grid;gap:10px;max-width:820px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px 20px}
+summary{cursor:pointer;font-family:var(--ui);font-weight:500;padding-block:14px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--brass);font-size:1.3rem;line-height:1}
+details[open] summary::after{content:"−"}
+details p{color:var(--soft);padding-bottom:16px}
+
+/* downloads */
+.dl{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:16px}
+.pkg{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px;display:grid;gap:12px;align-content:start;min-width:0}
+.pkg.main{border-color:var(--brass);box-shadow:var(--shadow)}
+.pkg p{color:var(--soft);font-size:.97rem}
+.pkg .size{font-family:var(--ui);font-size:.82rem;color:var(--mute)}
+.pkg .btn{justify-self:start}
+.status{font-family:var(--ui);font-size:.9rem;color:var(--mute);margin-top:18px;min-height:1.6em}
+footer{padding-block:40px 60px;border-top:1px solid var(--line);color:var(--mute);font-family:var(--ui);font-size:.88rem}
+
+@media (max-width:900px){
+  .hero .wrap,.how,.step{grid-template-columns:1fr}
+  .paths,.dl{grid-template-columns:1fr}
+  .needs{grid-template-columns:repeat(2,1fr)}
+  .diagram{max-width:440px;justify-self:center;width:100%}
+}
+@media (max-width:640px){
+  .trio,.sec-grid,.needs{grid-template-columns:1fr}
+  .step{padding:20px}
+}
+
+/* hero additions: what it does, live example */
+.can{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.can li{display:grid;grid-template-columns:14px 1fr;gap:12px;color:var(--ink);font-size:1.05rem;line-height:1.8}
+.can li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--brass);margin-top:.8em}
+.hero-shot{display:grid;gap:10px}
+.shot-cap{font-family:var(--ui);font-size:.88rem;color:var(--mute)}
+.hero .chat{font-size:.95rem}
+/* glossary */
+.terms{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.term-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;gap:8px;align-content:start;min-width:0}
+.term-card b{font-family:var(--display);font-size:1.2rem;font-weight:700;color:var(--brass)}
+.term-card p{color:var(--soft);font-size:.98rem}
+.how .diagram{max-width:460px}
+@media (max-width:900px){.terms{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:640px){.terms{grid-template-columns:1fr}}
+
+/* tabs: one view at a time, the bar stays */
+.brand{text-decoration:none;color:var(--ink)}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;font-family:var(--ui);font-size:.92rem}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{color:var(--soft);text-decoration:none;white-space:nowrap;padding:6px 12px;border-radius:999px}
+.tabs a:hover{color:var(--ink);background:var(--panel)}
+.tabs a[aria-current="page"]{color:var(--ground);background:var(--ink)}
+.tabs a.tab-get{color:var(--brass)}
+.tabs a.tab-get[aria-current="page"]{background:var(--brass);color:var(--brass-ink)}
+.view{animation:fade .35s ease}
+@keyframes fade{from{opacity:.2;transform:translateY(6px)}to{opacity:1;transform:none}}
+.page > section, .page > .wrap{padding-block:clamp(40px,7vw,80px)}
+.page > .band > *{padding-block:clamp(40px,7vw,80px)}
+.page.wrap{padding-block:clamp(40px,7vw,80px)}
+
+/* home */
+.hero-text .lede{max-width:56ch}
+.hero-shot{display:grid;gap:10px}
+.shot-cap{font-family:var(--ui);font-size:.88rem;color:var(--mute)}
+.typing .bub{opacity:0;animation:pop .5s ease forwards}
+.typing .bub:nth-child(1){animation-delay:.2s}.typing .bub:nth-child(2){animation-delay:1.1s}
+.typing .bub:nth-child(3){animation-delay:2.2s}.typing .bub:nth-child(4){animation-delay:3.1s}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.typing .bub{opacity:1}}
+.home-block{padding-block:clamp(36px,6vw,64px);display:grid;gap:22px}
+.mini-h{font-size:clamp(1.4rem,2.8vw,1.9rem)}
+.caps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.cap{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;display:grid;gap:10px;align-content:start;min-width:0}
+.cap p{color:var(--soft);font-size:.97rem}
+.ill{width:100%;height:auto;display:block;max-height:130px}
+.ill-card{fill:var(--band);stroke:var(--line)}
+.ill-card.hi{fill:color-mix(in srgb,var(--brass) 22%,var(--band))}
+.ill-doc{fill:var(--ground);stroke:var(--line);stroke-width:1.5}
+.ill-file{fill:var(--brass)}
+.ill-line{fill:var(--brass);transform-box:fill-box;transform-origin:right;animation:grow 2.8s ease-in-out infinite}
+.ill-line.a2{animation-delay:.2s}.ill-line.a3{animation-delay:.4s}.ill-line.a4{animation-delay:.6s}
+@keyframes grow{0%,15%{transform:scaleX(0)}45%,85%{transform:scaleX(1)}100%{transform:scaleX(1)}}
+.ill-flow{stroke:var(--sea);stroke-width:2;fill:none;stroke-dasharray:3 7;animation:flow 1.6s linear infinite}
+.ill-arrow{stroke:var(--sea);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ill-wave{stroke:var(--brass);stroke-width:2.5;fill:none;stroke-linecap:round}
+.ill-clock{fill:var(--ground);stroke:var(--brass);stroke-width:2}
+.ill-hand{stroke:var(--ink);stroke-width:3;stroke-linecap:round;transform-origin:60px 60px;animation:spin 6s linear infinite}
+.ill-hand.min{animation-duration:30s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ill-plane{fill:var(--sea);animation:fly 3s ease-in-out infinite}
+@keyframes fly{0%,100%{transform:translate(0,0)}50%{transform:translate(-6px,4px)}}
+.ill-eye{fill:var(--brass)}
+.ill-dot{fill:var(--sea)}
+.ill-tg{fill:var(--sea)}
+.ill-t{fill:var(--ink);font-family:var(--ui);font-size:13px}
+.versus{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.vs-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;display:grid;gap:14px;align-content:start;min-width:0}
+.vs-card.yes{border-color:var(--ok)}
+.vs-card.no{opacity:.92}
+.vs-tag{font-family:var(--ui);font-size:.85rem;font-weight:500;justify-self:start;border-radius:999px;padding:3px 12px;background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.vs-card.no .vs-tag{background:color-mix(in srgb,var(--risk) 16%,transparent);color:var(--risk)}
+.vs-card ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;color:var(--soft);font-size:.97rem}
+.vs-card li{display:grid;grid-template-columns:12px 1fr;gap:10px}
+.vs-card li::before{content:"";width:6px;height:6px;border-radius:50%;margin-top:.8em;background:var(--ok)}
+.vs-card.no li::before{background:var(--risk)}
+.go{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.go-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;text-decoration:none;color:var(--ink);display:grid;gap:6px;align-content:start;transition:border-color .2s,transform .2s}
+.go-card:hover{border-color:var(--brass);transform:translateY(-2px)}
+.go-card b{font-family:var(--display);font-size:1.15rem}
+.go-card span{color:var(--soft);font-size:.93rem;line-height:1.75}
+.go-card.main{background:var(--brass);border-color:var(--brass)}
+.go-card.main b,.go-card.main span{color:var(--brass-ink)}
+
+/* examples */
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:26px}
+.cat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 10px;display:grid;gap:4px;justify-items:center;text-align:center;cursor:pointer;color:var(--ink);font-family:var(--ui)}
+.cat svg{width:54px;height:48px;fill:none;stroke:var(--brass);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.cat b{font-weight:500;font-size:.95rem}
+.cat span{font-size:.78rem;color:var(--mute);line-height:1.5}
+.cat[aria-pressed="true"]{border-color:var(--brass);background:color-mix(in srgb,var(--brass) 12%,var(--panel))}
+.exlist{display:grid;gap:8px;max-width:900px}
+.ex{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:2px 18px}
+.ex summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:14px;padding-block:14px;flex-wrap:wrap}
+.ex summary::-webkit-details-marker{display:none}
+.ex-title{font-family:var(--display);font-size:1.08rem}
+.ex-meta{display:flex;gap:8px;align-items:center;font-family:var(--ui);font-size:.82rem;color:var(--mute);flex-wrap:wrap}
+.pill{border:1px solid var(--line);border-radius:999px;padding:1px 10px;color:var(--sea)}
+.pill.idea{color:var(--brass);border-color:color-mix(in srgb,var(--brass) 50%,transparent)}
+.ex-body{display:grid;gap:12px;padding-bottom:16px;color:var(--soft)}
+
+@media (max-width:1000px){.cats{grid-template-columns:repeat(2,1fr)}.caps,.go{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:640px){.cats{grid-template-columns:repeat(2,1fr)}.caps,.go,.versus{grid-template-columns:1fr}.brand{display:none}}
+.cap .ill{transform:scaleX(-1)}
+@media (max-width:1000px){.brand{display:none}}
+
+/* examples as open cards */
+.exgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.excard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;display:grid;gap:10px;align-content:start;min-width:0}
+.excard header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-family:var(--ui);font-size:.82rem;color:var(--mute)}
+.ex-badges{display:flex;gap:6px;flex-wrap:wrap}
+.excard h3{font-size:1.14rem}
+.excard p{color:var(--soft);font-size:.97rem;line-height:1.85}
+.excard[data-c~="supervise"]{border-color:color-mix(in srgb,var(--brass) 45%,var(--line))}
+.pill.top{color:var(--brass-ink);background:var(--brass);border-color:var(--brass)}
+.cat[data-f="supervise"] b{color:var(--brass)}
+@media (max-width:760px){.exgrid{grid-template-columns:1fr}}
+
+/* hero mark and ground */
+#home .hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);
+  background:radial-gradient(60rem 30rem at 85% -10%, color-mix(in srgb,var(--brass) 18%,transparent), transparent 60%),
+             radial-gradient(40rem 24rem at 5% 110%, color-mix(in srgb,var(--sea) 16%,transparent), transparent 60%), var(--ground)}
+#home .hero::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(color-mix(in srgb,var(--ink) 14%,transparent) 1px, transparent 1.4px);background-size:22px 22px;
+  -webkit-mask-image:linear-gradient(to bottom,#000,transparent 70%);mask-image:linear-gradient(to bottom,#000,transparent 70%)}
+#home .hero .wrap{position:relative;z-index:1;align-items:start}
+.mark{display:flex;align-items:center;gap:14px;padding:12px 16px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--panel) 80%,transparent);justify-self:start;max-width:100%}
+.mark-ico{width:56px;height:56px;flex:none}
+.m-ring{fill:color-mix(in srgb,var(--sea) 22%,var(--panel));stroke:var(--sea);stroke-width:1.5}
+.m-plane{fill:var(--sea)} .m-fold{stroke:var(--ground);stroke-width:2;fill:none}
+.m-plug{fill:var(--brass)} .m-plus{stroke:var(--brass-ink);stroke-width:2.4;stroke-linecap:round}
+.mark b{display:block;font-family:var(--display);font-size:1.35rem;line-height:1.3}
+.mark span{font-family:var(--ui);font-size:.86rem;color:var(--mute)}
+
+/* local transcription feature */
+.local{display:grid;grid-template-columns:1.3fr .7fr;gap:28px;align-items:center;background:var(--panel);border:1px solid color-mix(in srgb,var(--sea) 40%,var(--line));border-radius:22px;padding:clamp(20px,4vw,36px)}
+.local-text{display:grid;gap:14px;min-width:0}
+.local-text p{color:var(--soft)}
+.model{margin:0;display:grid;gap:10px}
+.model > div{display:grid;grid-template-columns:7.5em 1fr;gap:12px;padding-top:10px;border-top:1px solid var(--line)}
+.model dt{font-family:var(--ui);font-weight:500;color:var(--sea)}
+.model dd{margin:0;color:var(--soft);font-size:.96rem}
+.local-ill{display:grid;gap:8px;justify-items:center;min-width:0}
+.ill-wave.big{stroke-width:3.5}
+.ill-lock{stroke:var(--ok);stroke-width:3;fill:none}
+.ill-lockbody{fill:var(--ok)}
+.lock-cap{font-family:var(--ui);font-size:.88rem;color:var(--ok)}
+.local-ill .ill{transform:scaleX(-1);max-height:200px}
+/* sources */
+.srcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.src{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;display:grid;gap:10px;align-content:start;min-width:0}
+.src p{color:var(--soft);font-size:.96rem}
+.src ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.src li{display:grid;gap:2px;padding-top:10px;border-top:1px solid var(--line)}
+.src a{font-family:var(--mono);font-size:.84rem;direction:ltr;text-align:right;overflow-wrap:anywhere}
+.src li span{font-family:var(--ui);font-size:.85rem;color:var(--mute)}
+.tabs a.tab-src{color:var(--sea)}
+.tabs a.tab-src[aria-current="page"]{background:var(--sea);color:var(--ground)}
+.go-card.src-card{border-color:var(--sea)}
+.go-card.src-card b{color:var(--sea)}
+@media (max-width:900px){.local{grid-template-columns:1fr}.srcs{grid-template-columns:1fr}}
+@media (max-width:640px){.model > div{grid-template-columns:1fr;gap:2px}}
+</style>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#home">تيليجرام <span>بيد</span> مساعدك</a>
+    <nav class="tabs" aria-label="أقسام الدليل">
+      <a href="#home" data-tab="home">الرئيسية</a><a href="#uses" data-tab="uses">أمثلة الاستعمال</a>
+      <a href="#paths" data-tab="paths">حساب أم بوت</a><a href="#how" data-tab="how">كيف تعمل</a>
+      <a href="#setup" data-tab="setup">الخطوات</a><a href="#safety" data-tab="safety">الأمان</a>
+      <a href="#faq" data-tab="faq">أسئلة</a><a href="#sources" data-tab="sources" class="tab-src">المصادر التقنية</a><a href="#get" data-tab="get" class="tab-get">التنزيل</a>
+    </nav>
+    <button class="theme" id="themeBtn" type="button" aria-label="تبديل الوضع الفاتح والداكن">الوضع الفاتح</button>
+  </div>
+</header>
+<main>
+<section class="view" id="home" data-title="الرئيسية">
+  <div class="hero">
+    <div class="wrap">
+      <div class="hero-text">
+        <div class="mark">
+          <svg viewBox="0 0 64 64" aria-hidden="true" class="mark-ico">
+            <circle cx="32" cy="32" r="30" class="m-ring"/>
+            <path d="M15 31 L47 18 L40 47 L32 39 L26 44 L27 36 Z" class="m-plane"/>
+            <path d="M27 36 L47 18" class="m-fold"/>
+            <circle cx="50" cy="48" r="9" class="m-plug"/><path d="M47 48 L53 48 M50 45 L50 51" class="m-plus"/>
+          </svg>
+          <div><b>MCP تيليجرام</b><span>أداة مفتوحة المصدر تصل مساعدك الذكي بتيليجرام</span></div>
+        </div>
+        <span class="eyebrow">دليل عربي مجاني، ومعه مهارة جاهزة للتنزيل</span>
+        <h1>اجعل مساعد الذكاء الاصطناعي <em>يعمل لك</em> داخل تيليجرام</h1>
+        <p class="lede">لمن يستعمل مساعدًا ذكيًا مثل «كلود» أو «أنتي جرافيتي»، ويقضي جزءًا كبيرًا من يومه في تيليجرام. تكتب للمساعد ما تريده من تيليجرام بلغتك العادية، فينفذه المساعد نيابة عنك.</p>
+        <div class="cta-row">
+          <a class="btn main" href="#uses">شاهد أمثلة الاستعمال</a>
+          <a class="btn" href="#get">نزّل المهارة</a>
+        </div>
+      </div>
+      <div class="shot hero-shot">
+        <p class="shot-cap">مثال توضيحي: محادثة عادية مع المساعد الذكي على حاسوبك</p>
+        <div class="win"><div class="win-top"><i></i><i></i><i></i><span>محادثة مع المساعد الذكي</span></div>
+          <div class="chat typing">
+            <div class="bub me">لخّص لي ما كُتب في مجموعة الفريق على تيليجرام منذ أمس.</div>
+            <div class="bub them">قرأتُ ٢١٤ رسالة في مجموعة الفريق. هذه خلاصتها في خمس نقاط، وهذه ثلاث مهام لم تُنجز بعد.</div>
+            <div class="bub me">أرسل المهام إليّ على تيليجرام، وذكّرني بها غدًا في التاسعة.</div>
+            <div class="bub them">أرسلتُ المهام إلى حسابك الآن، وجدولتُ تذكيرًا يصلك غدًا في التاسعة صباحًا.</div>
+          </div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap home-block">
+    <h2 class="mini-h">أربعة أشياء يفعلها المساعد لك في تيليجرام</h2>
+    <div class="caps">
+      <article class="cap">
+        <svg viewBox="0 0 200 120" class="ill" aria-hidden="true">
+          <rect class="ill-card" x="14" y="14" width="78" height="20" rx="8"/><rect class="ill-card" x="14" y="42" width="64" height="20" rx="8"/><rect class="ill-card" x="14" y="70" width="84" height="20" rx="8"/>
+          <path class="ill-flow" d="M104 52 L132 52"/><path class="ill-arrow" d="M128 46 L136 52 L128 58"/>
+          <rect class="ill-doc" x="144" y="22" width="44" height="64" rx="6"/>
+          <rect class="ill-line a1" x="152" y="34" width="28" height="4" rx="2"/><rect class="ill-line a2" x="152" y="46" width="22" height="4" rx="2"/><rect class="ill-line a3" x="152" y="58" width="26" height="4" rx="2"/><rect class="ill-line a4" x="152" y="70" width="16" height="4" rx="2"/>
+        </svg>
+        <h3>يقرأ ويلخص</h3>
+        <p>يقرأ المساعد رسائل المجموعات ومنشورات القنوات في تيليجرام، ثم يكتب لك خلاصتها.</p>
+      </article>
+      <article class="cap">
+        <svg viewBox="0 0 200 120" class="ill" aria-hidden="true">
+          <rect class="ill-doc" x="22" y="18" width="46" height="60" rx="6"/><path class="ill-wave" d="M30 50 q4 -12 8 0 t8 0 t8 0 t8 0"/>
+          <path class="ill-flow drop" d="M45 84 L45 104"/><path class="ill-arrow drop" d="M39 99 L45 106 L51 99"/>
+          <path class="ill-flow" d="M80 48 L112 48"/><path class="ill-arrow" d="M108 42 L116 48 L108 54"/>
+          <rect class="ill-doc" x="128" y="18" width="52" height="60" rx="6"/>
+          <rect class="ill-line a1" x="136" y="30" width="36" height="4" rx="2"/><rect class="ill-line a2" x="136" y="42" width="30" height="4" rx="2"/><rect class="ill-line a3" x="136" y="54" width="34" height="4" rx="2"/>
+        </svg>
+        <h3>ينزّل ويفرّغ</h3>
+        <p>ينزّل المساعد الملفات والصوتيات من تيليجرام إلى حاسوبك، ويحوّل الصوتيات إلى نص مكتوب.</p>
+      </article>
+      <article class="cap">
+        <svg viewBox="0 0 200 120" class="ill" aria-hidden="true">
+          <circle class="ill-clock" cx="60" cy="60" r="34"/><path class="ill-hand" d="M60 60 L60 38"/><path class="ill-hand min" d="M60 60 L78 60"/>
+          <path class="ill-plane" d="M120 66 L180 40 L164 92 L150 74 Z"/><path class="ill-flow" d="M150 74 L180 40"/>
+        </svg>
+        <h3>يرسل ويذكّر</h3>
+        <p>يرسل المساعد إلى حسابك في تيليجرام تقريرًا أو ملفًا، ويجدول لك تذكيرًا يصلك في وقته.</p>
+      </article>
+      <article class="cap">
+        <svg viewBox="0 0 200 120" class="ill" aria-hidden="true">
+          <rect class="ill-doc" x="20" y="28" width="58" height="50" rx="12"/><circle class="ill-eye" cx="40" cy="50" r="5"/><circle class="ill-eye" cx="58" cy="50" r="5"/><path class="ill-hand" d="M49 28 L49 16"/><circle class="ill-dot" cx="49" cy="14" r="4"/>
+          <rect class="ill-card" x="98" y="30" width="84" height="18" rx="8"/><rect class="ill-card hi" x="110" y="58" width="72" height="18" rx="8"/><rect class="ill-file" x="150" y="84" width="32" height="24" rx="4"/>
+        </svg>
+        <h3>يستعمل البوتات</h3>
+        <p>يرسل المساعد الروابط إلى بوتات التنزيل وغيرها، كما تفعل أنت، ثم يأخذ الملف الذي يرسله البوت.</p>
+      </article>
+    </div>
+  </div>
+
+  <div class="wrap home-block">
+    <div class="local">
+      <div class="local-text">
+        <span class="eyebrow">ميزة خاصة: التفريغ على حاسوبك</span>
+        <h2 class="mini-h">الصوتيات تتحول إلى نص على جهازك، ولا تخرج منه إلى أي خدمة</h2>
+        <p>أكثر برامج التفريغ ترفع صوتك إلى خوادمها لتحوله إلى نص. أما هذه الأداة فتفرّغ الصوتيات والمقاطع على حاسوبك نفسه، بنموذج مفتوح المصدر يعمل دون إنترنت بعد تنزيله أول مرة. فرسائل الطلاب، وتسجيلات الاجتماعات، وصوتياتك الخاصة تبقى على جهازك.</p>
+        <dl class="model">
+          <div><dt>النموذج</dt><dd>Whisper large-v3-turbo من شركة <bdi>OpenAI</bdi>، برخصة <bdi>MIT</bdi> المفتوحة</dd></div>
+          <div><dt>اللغات</dt><dd>نحو ٩٩ لغة، منها العربية بلهجاتها</dd></div>
+          <div><dt>الدقة</dt><dd>نسخة مسرّعة من النموذج الكبير <bdi>large-v3</bdi>، وتقول صفحته الرسمية إنها أسرع بكثير مع نقص طفيف في الدقة. ونسبة الخطأ الرسمية للعربية في النموذج الكبير نفسه: ٩٫٦٪ على اختبار <bdi>FLEURS</bdi>، و١٥٫١٪ على اختبار Common Voice</dd></div>
+          <div><dt>على الحاسوب</dt><dd>يعمل بمكتبة <bdi>faster-whisper</bdi> على معالج أي حاسوب. وفي تجربتنا فُرّغت صوتية عربية مدتها ٥٥ ثانية في ٣٧ ثانية على معالج حاسوب محمول، دون بطاقة رسوم</dd></div>
+          <div><dt>التكلفة</dt><dd>مجاني تمامًا. ينزّل النموذج مرة واحدة، وحجمه نحو ١٫٦ جيجابايت</dd></div>
+        </dl>
+      </div>
+      <div class="local-ill" aria-hidden="true">
+        <svg viewBox="0 0 240 200" class="ill">
+          <rect class="ill-doc" x="20" y="24" width="200" height="132" rx="14"/>
+          <rect class="ill-card" x="20" y="24" width="200" height="22" rx="10"/>
+          <path class="ill-wave big" d="M44 92 q6 -26 12 0 t12 0 t12 0 t12 0 t12 0"/>
+          <path class="ill-flow" d="M118 92 L140 92"/><path class="ill-arrow" d="M136 86 L144 92 L136 98"/>
+          <rect class="ill-line a1" x="152" y="74" width="50" height="5" rx="2"/><rect class="ill-line a2" x="152" y="88" width="42" height="5" rx="2"/><rect class="ill-line a3" x="152" y="102" width="48" height="5" rx="2"/>
+          <path class="ill-lock" d="M108 176 L108 168 Q120 156 132 168 L132 176"/><rect class="ill-lockbody" x="100" y="174" width="40" height="22" rx="5"/>
+        </svg>
+        <p class="lock-cap">الصوت لا يغادر الحاسوب</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="band">
+    <div class="wrap home-block">
+      <h2 class="mini-h">أداة يستعملها المساعد، لا وكيل يعيش في تيليجرام</h2>
+      <p class="read" style="color:var(--soft)">هذا أهم فرق ينبغي أن تعرفه قبل أن تبدأ. الأداة تفتح للمساعد الذكي طريقًا إلى تيليجرام، لكن الأداة لا تعمل وحدها، ولا ترد على أحد من تلقاء نفسها.</p>
+      <div class="versus">
+        <div class="vs-card yes">
+          <span class="vs-tag">هذه الأداة</span>
+          <svg viewBox="0 0 260 90" class="ill" aria-hidden="true">
+            <rect class="ill-doc" x="182" y="20" width="70" height="50" rx="10"/><text class="ill-t" x="217" y="50" text-anchor="middle">أنت</text>
+            <path class="ill-flow" d="M176 45 L140 45"/><path class="ill-arrow" d="M144 39 L136 45 L144 51"/>
+            <rect class="ill-doc" x="72" y="20" width="60" height="50" rx="10"/><text class="ill-t" x="102" y="50" text-anchor="middle">المساعد</text>
+            <path class="ill-flow" d="M66 45 L42 45"/><path class="ill-arrow" d="M46 39 L38 45 L46 51"/>
+            <circle class="ill-tg" cx="20" cy="45" r="16"/>
+          </svg>
+          <ul>
+            <li>تعمل فقط حين تفتح أنت محادثة مع المساعد وتطلب منه شيئًا.</li>
+            <li>ما يصل إلى الحساب أو البوت في غيابك يبقى محفوظًا في تيليجرام حتى تطلبه.</li>
+            <li>لا ترد على أحد وحدها. والرد يكتبه المساعد حين تطلب أنت منه أن يرد.</li>
+            <li>تعمل على حاسوبك، بلا خادم ولا تكاليف.</li>
+          </ul>
+        </div>
+        <div class="vs-card no">
+          <span class="vs-tag">وكيل يعيش في تيليجرام (ليس هذا الدليل)</span>
+          <svg viewBox="0 0 260 90" class="ill" aria-hidden="true">
+            <circle class="ill-tg" cx="236" cy="45" r="16"/>
+            <path class="ill-flow" d="M216 45 L178 45"/><path class="ill-arrow" d="M182 39 L174 45 L182 51"/>
+            <rect class="ill-doc" x="92" y="20" width="78" height="50" rx="10"/><text class="ill-t" x="131" y="50" text-anchor="middle">يعمل دائمًا</text>
+            <path class="ill-flow" d="M86 45 L48 45"/><path class="ill-arrow" d="M52 39 L44 45 L52 51"/>
+            <circle class="ill-tg" cx="28" cy="45" r="16"/>
+          </svg>
+          <ul>
+            <li>برنامج يبقى يعمل طوال الوقت، ويرد على كل من يراسله فورًا.</li>
+            <li>يحتاج حاسوبًا أو خادمًا يعمل ليلًا ونهارًا.</li>
+            <li>يتخذ قرارات وأنت غائب، فيحتاج قيودًا وحماية أكثر.</li>
+            <li>هذا مشروع آخر أكبر، لا يغطيه هذا الدليل.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap home-block">
+    <h2 class="mini-h">إلى أين تريد أن تذهب؟</h2>
+    <div class="go">
+      <a class="go-card" href="#uses"><b>أمثلة الاستعمال</b><span>ثلاثة وعشرون مثالًا في سبعة مجالات، أولها الإشراف على البرامج الإلكترونية، ثم التعلم والعمل والمحتوى والبرمجة والتجارة والحياة اليومية.</span></a>
+      <a class="go-card" href="#paths"><b>حساب خاص أم بوت؟</b><span>الطرق الثلاثة لربط المساعد بتيليجرام، وما يقدر عليه كل طريق.</span></a>
+      <a class="go-card" href="#how"><b>كيف تعمل الأداة</b><span>شرح الأسماء والمصطلحات، ورحلة طلبك من المحادثة إلى تيليجرام.</span></a>
+      <a class="go-card" href="#setup"><b>خطوات الإعداد</b><span>ثماني خطوات بالصور، والمساعد يرافقك فيها، ثم الشروط والمتطلبات.</span></a>
+      <a class="go-card" href="#safety"><b>الأمان</b><span>ستة مخاطر يجب أن تعرفها، والحماية التي تقابل كل خطر.</span></a>
+      <a class="go-card" href="#faq"><b>أسئلة شائعة</b><span>الجوال، والتكلفة، والحظر، وإيقاف الأداة.</span></a>
+      <a class="go-card src-card" href="#sources"><b>المصادر التقنية</b><span>المراجع الرسمية لكل أداة ونموذج وحزمة: تيليجرام، وTelethon، وMCP، وكلود، وأنتي جرافيتي، وWhisper.</span></a>
+      <a class="go-card main" href="#get"><b>نزّل المهارة</b><span>ثلاث حزم: الكاملة، أو الحساب الخاص فقط، أو البوت فقط.</span></a>
+    </div>
+  </div>
+</section>
+<section class="view" id="uses" data-title="أمثلة الاستعمال" hidden>
+  <div class="wrap page">
+    <div class="sec-head read">
+      <span class="eyebrow">أمثلة الاستعمال</span>
+      <h2>اختر المجال الذي يهمك، واقرأ أمثلته</h2>
+      <p class="lede">في كل مثال: من يستعمله، وماذا يفعل المساعد له، والجملة التي يكتبها للمساعد. و«حساب» تعني أن المثال يحتاج حساب تيليجرام عاديًا، و«بوت» تعني أنه يكفيه بوت. والفرق بينهما في تبويب «حساب أم بوت».</p>
+    </div>
+    <div class="cats" role="group" aria-label="مجالات الأمثلة">
+      <button class="cat" type="button" data-f="all" aria-pressed="true"><svg viewBox="0 0 100 90" aria-hidden="true"><rect x="14" y="16" width="30" height="26" rx="6"/><rect x="56" y="16" width="30" height="26" rx="6"/><rect x="14" y="52" width="30" height="26" rx="6"/><rect x="56" y="52" width="30" height="26" rx="6"/></svg><b>كل الأمثلة</b><span>ثلاثة وعشرون مثالًا</span></button>
+      <button class="cat" type="button" data-f="supervise" aria-pressed="false"><svg viewBox="0 0 100 90" aria-hidden="true"><circle cx="50" cy="26" r="12"/><path d="M26 74 Q26 48 50 48 Q74 48 74 74"/><path d="M14 40 L24 40 M76 40 L86 40 M18 26 L26 30 M82 26 L74 30"/></svg><b>الإشراف على البرامج الإلكترونية</b><span>ثمانية أمثلة، من أهم الاستعمالات</span></button>
+      <button class="cat" type="button" data-f="learn" aria-pressed="false"><svg viewBox="0 0 100 90" aria-hidden="true"><path d="M12 40 L50 22 L88 40 L50 58 Z"/><path d="M26 47 L26 64 Q50 78 74 64 L74 47"/><path d="M88 40 L88 62"/></svg><b>التعلم والتعليم</b><span>طالب علم، معلّم، مبادرة</span></button>
+      <button class="cat" type="button" data-f="work" aria-pressed="false"><svg viewBox="0 0 100 90" aria-hidden="true"><rect x="14" y="30" width="72" height="44" rx="8"/><path d="M38 30 L38 22 Q50 16 62 22 L62 30"/><path d="M14 50 L86 50"/></svg><b>العمل والفرق</b><span>مدير فريق، أفكارك الصوتية</span></button>
+      <button class="cat" type="button" data-f="media" aria-pressed="false"><svg viewBox="0 0 100 90" aria-hidden="true"><rect x="12" y="24" width="56" height="42" rx="8"/><path d="M68 38 L88 28 L88 62 L68 52 Z"/><circle cx="40" cy="45" r="9"/></svg><b>المحتوى والإعلام</b><span>صانع محتوى، صحفي، صاحب قناة</span></button>
+      <button class="cat" type="button" data-f="dev" aria-pressed="false"><svg viewBox="0 0 100 90" aria-hidden="true"><path d="M34 28 L16 46 L34 64"/><path d="M66 28 L84 46 L66 64"/><path d="M56 22 L44 70"/></svg><b>البرمجة</b><span>مبرمج، مطوّر بوتات</span></button>
+      <button class="cat" type="button" data-f="shop" aria-pressed="false"><svg viewBox="0 0 100 90" aria-hidden="true"><path d="M16 30 L84 30 L78 66 L22 66 Z"/><path d="M36 30 Q36 14 50 14 Q64 14 64 30"/></svg><b>التجارة</b><span>متجر صغير، بائع</span></button>
+      <button class="cat" type="button" data-f="life" aria-pressed="false"><svg viewBox="0 0 100 90" aria-hidden="true"><circle cx="50" cy="46" r="26"/><path d="M50 46 L50 30"/><path d="M50 46 L62 54"/></svg><b>الحياة اليومية</b><span>تذكيرات، صور العائلة</span></button>
+    </div>
+    <div class="exgrid" id="cases">
+      <article class="excard" data-c="supervise">
+        <header><span class="ex-who">مشرف برنامج إلكتروني</span><span class="ex-badges"><span class="pill">حساب</span><span class="pill top">من أهم الاستعمالات</span></span></header>
+        <h3>تقرير التفاعل في مجموعات الطلاب</h3>
+        <p>مشرف يتابع عدة مجموعات طلاب في تيليجرام. يطلب من المساعد أن يقرأ رسائل مجموعات المسار هذا الأسبوع، فيكتب المساعد لكل مجموعة تقريرًا قصيرًا: عدد المشاركين، ومن لم يتفاعل منذ أيام، وأبرز ما نوقش.</p>
+        <div class="say">اقرأ مجموعات طلاب المسار هذا الأسبوع، واكتب لكل مجموعة تقريرًا: من شارك، ومن غاب عن التفاعل، وأبرز ما نوقش.</div>
+      </article>
+      <article class="excard" data-c="supervise">
+        <header><span class="ex-who">مشرف برنامج إلكتروني</span><span class="ex-badges"><span class="pill">حساب</span><span class="pill top">من أهم الاستعمالات</span></span></header>
+        <h3>تذكير بكل لقاء مباشر قبل موعده</h3>
+        <p>المشرف يعطي المساعد جدول اللقاءات المباشرة للشهر مع روابطها. فيجدول المساعد في مجموعات الطلاب رسالة تذكير قبل كل لقاء بيوم، وأخرى قبله بساعة، وتيليجرام يرسل كل رسالة في وقتها.</p>
+        <div class="say">جدول في مجموعات الطلاب تذكيرًا بكل لقاء من هذا الجدول، قبله بيوم وقبله بساعة، مع رابط اللقاء.</div>
+      </article>
+      <article class="excard" data-c="supervise">
+        <header><span class="ex-who">مشرف برنامج إلكتروني</span><span class="ex-badges"><span class="pill">حساب</span><span class="pill top">من أهم الاستعمالات</span></span></header>
+        <h3>جمع الواجبات والتسليمات من المجموعة</h3>
+        <p>الطلاب يرسلون واجباتهم في المجموعة ملفات وصورًا وصوتيات. يطلب المشرف من المساعد أن ينزّل تسليمات الأسبوع، فيرتبها المساعد في مجلد لكل أسبوع، ويكتب كشفًا بمن سلّم ومن لم يسلّم.</p>
+        <div class="say">نزّل الواجبات التي أُرسلت في مجموعة الطلاب هذا الأسبوع، ورتبها في مجلد، واكتب لي كشفًا بمن سلّم ومن لم يسلّم.</div>
+      </article>
+      <article class="excard" data-c="supervise">
+        <header><span class="ex-who">مشرف برنامج إلكتروني</span><span class="ex-badges"><span class="pill">حساب</span><span class="pill top">من أهم الاستعمالات</span></span></header>
+        <h3>أسئلة الطلاب المتكررة في منشور واحد</h3>
+        <p>تتكرر أسئلة الطلاب في المجموعات عن المواعيد والمطلوب والروابط. يقرأ المساعد أسئلة الأسبوع، ويجمع المتكرر منها، ويكتب مسودة منشور واحد يجيب عنها، فيراجعه المشرف ثم يطلب نشره.</p>
+        <div class="say">اجمع الأسئلة المتكررة في مجموعات الطلاب هذا الأسبوع، واكتب مسودة منشور يجيب عنها لأراجعه.</div>
+      </article>
+      <article class="excard" data-c="supervise">
+        <header><span class="ex-who">مشرف برنامج إلكتروني</span><span class="ex-badges"><span class="pill">حساب</span><span class="pill top">من أهم الاستعمالات</span></span></header>
+        <h3>تفريغ اللقاء المسجل وتلخيصه على حاسوبك</h3>
+        <p>بعد كل لقاء يُنشر تسجيله الصوتي في قناة البرنامج. ينزّل المساعد التسجيل، ويفرّغه على حاسوب المشرف دون رفعه إلى أي خدمة، ثم يكتب ملخصًا بالنقاط الرئيسة والتكليفات، ليُنشر بعد المراجعة.</p>
+        <div class="say">نزّل تسجيل لقاء اليوم من قناة البرنامج، وفرّغه، واكتب ملخصه والتكليفات المطلوبة من الطلاب.</div>
+      </article>
+      <article class="excard" data-c="supervise">
+        <header><span class="ex-who">مشرف برنامج إلكتروني</span><span class="ex-badges"><span class="pill">حساب</span><span class="pill top">من أهم الاستعمالات</span></span></header>
+        <h3>التقرير الأسبوعي للإدارة من رسائل المشرفين</h3>
+        <p>مشرفو المجموعات يرسلون ملاحظاتهم في مجموعة المشرفين طوال الأسبوع. يطلب المشرف العام من المساعد أن يجمعها في تقرير أسبوعي موحد بالأرقام والملاحظات والمقترحات، ثم يرسله إلى الإدارة.</p>
+        <div class="say">اجمع ما كتبه المشرفون في مجموعة المشرفين هذا الأسبوع في تقرير موحد، وأرسله لي على تيليجرام.</div>
+      </article>
+      <article class="excard" data-c="supervise">
+        <header><span class="ex-who">مشرف برنامج إلكتروني</span><span class="ex-badges"><span class="pill">حساب أو بوت</span><span class="pill top">من أهم الاستعمالات</span></span></header>
+        <h3>إعلانات أنشطة البرنامج مجدولة للأسبوع</h3>
+        <p>المشرف يكتب مع المساعد إعلانات أنشطة الأسبوع مع صورها في جلسة واحدة. ثم يجدولها المساعد في قناة البرنامج، كل إعلان في يومه، فلا ينشغل المشرف بالنشر اليومي.</p>
+        <div class="say">جدول إعلانات أنشطة هذا الأسبوع في قناة البرنامج، كل إعلان في يومه في الخامسة عصرًا.</div>
+      </article>
+      <article class="excard" data-c="supervise">
+        <header><span class="ex-who">مشرف برنامج إلكتروني</span><span class="ex-badges"><span class="pill">بوت</span><span class="pill top">من أهم الاستعمالات</span></span></header>
+        <h3>اعتذارات الطلاب في كشف واحد</h3>
+        <p>البرنامج يعطي الطلاب بوتًا يرسلون إليه اعتذارهم عن لقاء أو سؤالهم. ويطلب المشرف من المساعد أن يقرأ ما وصل إلى البوت، فيرتب المساعد الاعتذارات في كشف، ويقترح ردًا على كل سؤال.</p>
+        <div class="say">اقرأ ما وصل إلى بوت البرنامج هذا الأسبوع، ورتب الاعتذارات في كشف، واقترح ردًا على كل سؤال.</div>
+      </article>
+      <article class="excard" data-c="learn">
+        <header><span class="ex-who">طالب علم</span><span class="ex-badges"><span class="pill">حساب</span></span></header>
+        <h3>دروس قناة كاملة، مفرّغة ومفهرسة</h3>
+        <p>طالب علم يتابع قناة في تيليجرام فيها مئات الدروس الصوتية. يطلب من المساعد أن ينزّل الدروس إلى حاسوبه، فينزّلها المساعد ويحوّل كل درس إلى نص مكتوب، ثم يصنع فهرسًا بموضوعات الدروس.</p>
+        <div class="say">نزّل الدروس الصوتية من قناة الدروس الفلانية، وحوّلها إلى نصوص، واصنع لي فهرسًا بموضوعاتها.</div>
+      </article>
+      <article class="excard" data-c="learn">
+        <header><span class="ex-who">معلّم</span><span class="ex-badges"><span class="pill">حساب أو بوت</span></span></header>
+        <h3>واجبات الأسبوع مجدولة في مجموعة الطلاب</h3>
+        <p>معلم يكتب مع المساعد واجبات الأسبوع كلها في جلسة واحدة. ثم يطلب منه أن يرسل كل واجب إلى مجموعة الطلاب في تيليجرام في يومه وساعته، فلا يحتاج المعلم أن يتذكر الإرسال كل صباح.</p>
+        <div class="say">أرسل هذه الواجبات إلى مجموعة الصف في تيليجرام، كل واجب في يومه، في السابعة صباحًا.</div>
+      </article>
+      <article class="excard" data-c="work">
+        <header><span class="ex-who">مدير فريق</span><span class="ex-badges"><span class="pill">حساب</span></span></header>
+        <h3>خلاصة مجموعة العمل في دقيقة</h3>
+        <p>مدير فريق غاب يومًا، فوجد مئتي رسالة جديدة في مجموعة الفريق على تيليجرام. يطلب من المساعد أن يقرأها، فيكتب له المساعد القرارات التي اتُّخذت، والمهام المعلقة، واسم المسؤول عن كل مهمة.</p>
+        <div class="say">لخّص لي ما كُتب في مجموعة الفريق منذ أمس، واذكر المهام المعلقة ومن المسؤول عنها.</div>
+      </article>
+      <article class="excard" data-c="work">
+        <header><span class="ex-who">أي شخص مشغول</span><span class="ex-badges"><span class="pill">حساب</span><span class="pill idea">فكرة مبتكرة</span></span></header>
+        <h3>أفكارك الصوتية تتحول إلى مهام مرتبة</h3>
+        <p>تسجّل أفكارك ومهامك رسائل صوتية وترسلها إلى حساب المساعد في تيليجرام وأنت في الطريق. وفي آخر اليوم تطلب من المساعد أن يحولها إلى نص، ويرتبها مهامًا، ويضع كل مهمة في المشروع الذي يناسبها.</p>
+        <div class="say">خذ الصوتيات التي أرسلتها لك اليوم في تيليجرام، وحوّلها إلى مهام، ووزّعها على مشاريعي.</div>
+      </article>
+      <article class="excard" data-c="media">
+        <header><span class="ex-who">صانع محتوى</span><span class="ex-badges"><span class="pill">حساب</span></span></header>
+        <h3>مقطع من بوت التنزيل إلى مجلد المونتاج</h3>
+        <p>في تيليجرام بوتات تنزّل مقاطع المواقع إذا أرسلت إليها الرابط. يرسل المساعد الرابط إلى بوت التنزيل كما يفعل الإنسان، ثم يأخذ الملف الذي يرسله البوت، ويحفظه في مجلد المونتاج على حاسوبك.</p>
+        <div class="say">نزّل هذا المقطع عن طريق بوت التنزيل في تيليجرام، واحفظه في مجلد المونتاج.</div>
+      </article>
+      <article class="excard" data-c="media">
+        <header><span class="ex-who">صحفي أو باحث</span><span class="ex-badges"><span class="pill">حساب</span></span></header>
+        <h3>عشر قنوات في تقرير واحد</h3>
+        <p>صحفي يتابع عشر قنوات إخبارية في تيليجرام. يطلب من المساعد أن يقرأ منشورات القنوات العشر اليوم، فيجمع المساعد الأخبار المتشابهة، ويكتب تقريرًا واحدًا يذكر فيه مصدر كل خبر ورابطه.</p>
+        <div class="say">اقرأ منشورات هذه القنوات العشر في تيليجرام اليوم، واكتب لي تقريرًا بأهم ما فيها مع المصادر.</div>
+      </article>
+      <article class="excard" data-c="media">
+        <header><span class="ex-who">صاحب قناة</span><span class="ex-badges"><span class="pill">حساب أو بوت</span></span></header>
+        <h3>منشورات الأسبوع جاهزة ومجدولة</h3>
+        <p>صاحب قناة في تيليجرام يكتب مع المساعد منشورات الأسبوع مع صورها في جلسة واحدة. ثم يطلب منه جدولتها في القناة، فينشرها تيليجرام نفسه في أوقاتها المحددة.</p>
+        <div class="say">جدول هذه المنشورات الخمسة في قناتي على تيليجرام، كل يوم في التاسعة مساءً.</div>
+      </article>
+      <article class="excard" data-c="dev">
+        <header><span class="ex-who">مبرمج</span><span class="ex-badges"><span class="pill">بوت</span></span></header>
+        <h3>تنبيه على جوالك حين ينتهي العمل الطويل</h3>
+        <p>مبرمج يترك المساعد يعمل على مهمة طويلة، كتشغيل الاختبارات، ثم يبتعد عن الحاسوب. وحين ينتهي المساعد، أو يحتاج قرارًا من المبرمج، يرسل إليه رسالة على تيليجرام فتصله على جواله.</p>
+        <div class="say">أكمل الاختبارات، وأرسل لي النتيجة على تيليجرام حين تنتهي.</div>
+      </article>
+      <article class="excard" data-c="dev">
+        <header><span class="ex-who">مطوّر بوتات</span><span class="ex-badges"><span class="pill">بوت</span></span></header>
+        <h3>بوت تيليجرام يُضبط ويُجرَّب من المحادثة</h3>
+        <p>مطور يبني بوتًا في تيليجرام. يطلب من المساعد أن يضبط أوامر البوت ووصفه وأزراره، وأن يرسل رسائل تجريبية ويقرأ الردود، دون أن يكتب المطور سطرًا واحدًا من البرمجة.</p>
+        <div class="say">اضبط أوامر بوتي في تيليجرام: ‎/start و‎/help و‎/menu، ثم جرّبها معي.</div>
+      </article>
+      <article class="excard" data-c="shop">
+        <header><span class="ex-who">متجر صغير</span><span class="ex-badges"><span class="pill">بوت</span></span></header>
+        <h3>طلبات الزبائن مرتبة في جدول كل صباح</h3>
+        <p>زبائن المتجر يرسلون طلباتهم إلى بوت المتجر في تيليجرام. وفي الصباح يطلب صاحب المتجر من المساعد أن يقرأ ما وصل إلى البوت، فيرتب المساعد الطلبات في جدول، ويكتب ردًا مقترحًا لكل زبون.</p>
+        <div class="say">اقرأ الرسائل التي وصلت إلى بوت المتجر في تيليجرام، ورتّب الطلبات في جدول.</div>
+      </article>
+      <article class="excard" data-c="shop">
+        <header><span class="ex-who">بائع</span><span class="ex-badges"><span class="pill">حساب أو بوت</span></span></header>
+        <h3>كتالوج المنتجات يُرسل بطلب واحد</h3>
+        <p>بائع عنده ملف بالمنتجات الجديدة وصورها. يطلب من المساعد أن يصنع منه ألبوم صور في تيليجرام، تحت كل صورة اسم المنتج وسعره، ويرسله إلى قناة العروض أو إلى زبون بعينه.</p>
+        <div class="say">اصنع ألبومًا من صور المنتجات الجديدة مع أسعارها، وأرسله إلى قناة العروض في تيليجرام.</div>
+      </article>
+      <article class="excard" data-c="life">
+        <header><span class="ex-who">لكل شخص</span><span class="ex-badges"><span class="pill">حساب</span></span></header>
+        <h3>تذكير يصلك على تيليجرام في الموعد الذي تحدده</h3>
+        <p>تطلب من المساعد تذكيرًا في وقت معين، نصًا أو صورة أو ملفًا. فيجدول المساعد رسالة في تيليجرام، وتيليجرام نفسه يرسلها إليك في وقتها، حتى لو كان حاسوبك مطفأً في ذلك الوقت.</p>
+        <div class="say">ذكّرني على تيليجرام غدًا في الرابعة عصرًا بموعد الطبيب، وأرفق صورة الوصفة.</div>
+      </article>
+      <article class="excard" data-c="life">
+        <header><span class="ex-who">العائلة</span><span class="ex-badges"><span class="pill">حساب</span><span class="pill idea">فكرة مبتكرة</span></span></header>
+        <h3>صور الرحلة مجموعة في مجلد واحد</h3>
+        <p>صور رحلة العائلة متفرقة في مجموعة العائلة على تيليجرام، أرسلها أفراد مختلفون في أيام مختلفة. يطلب أحدهم من المساعد أن يجمعها، فينزّلها المساعد ويرتبها في مجلد واحد على الحاسوب بحسب التاريخ.</p>
+        <div class="say">اجمع كل صور رحلة الشهر الماضي من مجموعة العائلة في تيليجرام في مجلد واحد.</div>
+      </article>
+      <article class="excard" data-c="learn work">
+        <header><span class="ex-who">مبادرة تطوعية</span><span class="ex-badges"><span class="pill">بوت</span></span></header>
+        <h3>تسجيل المتطوعين عن طريق بوت</h3>
+        <p>المبادرة تنشر رابط بوت التسجيل في تيليجرام، والراغبون يرسلون أسماءهم وأوقاتهم إلى البوت. ثم يطلب منسق المبادرة من المساعد أن يجمع المسجلين في كشف واحد، ويرسل لكل متطوع رسالة تأكيد.</p>
+        <div class="say">اجمع من سجلوا في بوت التسجيل هذا الأسبوع في كشف، وأرسل لكل واحد منهم رسالة تأكيد.</div>
+      </article>
+      <article class="excard" data-c="work media">
+        <header><span class="ex-who">من يعمل بلغتين</span><span class="ex-badges"><span class="pill">حساب</span><span class="pill idea">فكرة مبتكرة</span></span></header>
+        <h3>مجموعة بلغة أجنبية تُقرأ بلغتك</h3>
+        <p>شخص عضو في مجموعة على تيليجرام تكتب بلغة لا يجيدها. يطلب من المساعد أن يترجم آخر الرسائل ويلخصها، ثم يكتب المساعد رد هذا الشخص بلغة المجموعة، ليراجعه قبل إرساله.</p>
+        <div class="say">ترجم لي آخر الرسائل في المجموعة الفلانية، واكتب ردي عليها بالإنجليزية.</div>
+      </article>
+    </div>
+  </div>
+</section>
+<section class="view" id="paths" data-title="حساب أم بوت" hidden>
+<div class="page">
+  <div class="wrap">
+    <div class="sec-head read">
+      <span class="eyebrow">الطرق الثلاثة</span>
+      <h2>يدخل المساعد إلى تيليجرام بحساب خاص، أو ببوت، أو بالاثنين معًا</h2>
+      <p class="lede">الطريقان متوازيان، ولكل طريق قدراته وحدوده. اختر الطريق بحسب ما تحتاجه، وتستطيع أن تبدأ بطريق واحد ثم تضيف الطريق الآخر في أي وقت.</p>
+    </div>
+    <div class="paths">
+      <article class="path-card best">
+        <span class="tag">الأوسع</span>
+        <h3>حساب تيليجرام خاص</h3>
+        <p style="color:var(--soft)">يعمل المساعد بحساب تيليجرام عادي له رقم هاتف، فيستطيع المساعد أن يفعل ما يفعله الإنسان بحسابه. والأفضل أن يكون حسابًا ثانيًا تنشئه للمساعد خاصة.</p>
+        <ul>
+          <li>يقرأ المساعد الرسائل القديمة والجديدة في المحادثات والقنوات والمجموعات</li>
+          <li>ينضم المساعد إلى القنوات، ويستعمل بوتات التنزيل وغيرها كما يستعملها الإنسان</li>
+          <li>يجدول المساعد الرسائل والتذكيرات، وتيليجرام يرسلها في وقتها</li>
+          <li>ينزّل المساعد ويرفع ملفات حتى ٢ جيجابايت، و٤ مع اشتراك تيليجرام المميز</li>
+          <li class="no">يحتاج رقم هاتف، وإذا تسرب ملف الدخول تسرب الحساب كله</li>
+        </ul>
+      </article>
+      <article class="path-card">
+        <span class="tag" style="background:var(--sea)">الأسلم للبداية</span>
+        <h3>بوت تيليجرام</h3>
+        <p style="color:var(--soft)">يعمل المساعد ببوت تنشئه أنت في دقيقة، بلا رقم هاتف. لكن تيليجرام يقيّد البوتات بقواعد أضيق من الحسابات العادية.</p>
+        <ul>
+          <li>يرسل البوت إليك، وإلى كل من بدأ محادثة مع البوت</li>
+          <li>يستقبل البوت الرسائل والملفات من الناس، ويقرؤها المساعد حين تطلب ذلك</li>
+          <li>يعمل البوت في المجموعات والقنوات التي يضيفه إليها مشرفها</li>
+          <li class="no">لا يقرأ البوت الرسائل القديمة، وتيليجرام يحفظ ما يصل إليه ٢٤ ساعة فقط</li>
+          <li class="no">ينزّل البوت ملفات حتى ٢٠ ميجابايت ويرفع حتى ٥٠، ولا يجدول الرسائل</li>
+        </ul>
+      </article>
+      <article class="path-card">
+        <span class="tag" style="background:var(--ink);color:var(--ground)">الأكمل</span>
+        <h3>الحساب والبوت معًا</h3>
+        <p style="color:var(--soft)">يستعمل المساعد الحساب الخاص للعمل الواسع، ويستعمل البوت عنوانًا يراسله الآخرون: الزبائن، أو المتطوعون، أو أعضاء الفريق. وتبقى رسائلهم محفوظة عند البوت حتى تطلب من المساعد قراءتها.</p>
+        <ul>
+          <li>الحساب الخاص يقرأ ويجمع ويجدول</li>
+          <li>البوت يجمع رسائل الناس، والمساعد يقرؤها ويكتب الردود حين تطلب منه أنت ذلك</li>
+          <li>المساعد يرى الطريقين، ويختار المناسب لكل طلب</li>
+          <li class="no">يحتاج إعدادين، وسرّين تحفظهما</li>
+        </ul>
+      </article>
+    </div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>ما يستطيعه المساعد</th><th>بالحساب الخاص</th><th>بالبوت</th></tr></thead>
+        <tbody>
+          <tr><td>قراءة الرسائل القديمة في المحادثات والقنوات</td><td class="y">نعم، كل ما يراه الحساب</td><td class="n">لا، يرى البوت ما يصله بعد إنشائه فقط</td></tr>
+          <tr><td>الانضمام إلى القنوات والمجموعات</td><td class="y">نعم، بنفسه</td><td class="n">لا، يضيفه مشرف القناة أو المجموعة</td></tr>
+          <tr><td>مراسلة شخص لأول مرة</td><td class="y">نعم</td><td class="n">لا، حتى يبدأ ذلك الشخص المحادثة مع البوت</td></tr>
+          <tr><td>استعمال بوتات أخرى مثل بوتات التنزيل</td><td class="y">نعم، كما يستعملها الإنسان</td><td>فقط مع بوتات فعّل أصحابها خيار التواصل بين البوتات</td></tr>
+          <tr><td>جدولة الرسائل والتذكيرات</td><td class="y">نعم، وتيليجرام يرسلها في وقتها</td><td class="n">لا</td></tr>
+          <tr><td>حجم الملف الواحد</td><td>حتى ٢ جيجابايت (٤ مع الاشتراك المميز)</td><td>تنزيل حتى ٢٠ ميجابايت، ورفع حتى ٥٠</td></tr>
+          <tr><td>ما تحتاجه للإعداد</td><td>رقم هاتف، ومفتاحان تأخذهما من موقع تيليجرام</td><td>رمز البوت من «بوت فاذر» فقط</td></tr>
+          <tr><td>إذا تسرب ملف الدخول أو الرمز</td><td class="n">يتسرب الحساب كله</td><td>يتسرب البوت وحده، وتلغي رمزه بأمر واحد</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</section>
+<section class="view" id="how" data-title="كيف تعمل" hidden>
+<div class="page">
+  <div class="wrap">
+    <div class="sec-head read">
+      <span class="eyebrow">الأسماء والمصطلحات</span>
+      <h2>قبل أن تكمل: ما معنى كل اسم في هذه الصفحة</h2>
+      <p class="lede">إذا كانت هذه الأسماء جديدة عليك، فاقرأ هذا القسم أولًا. كل ما بعده مبني عليه.</p>
+    </div>
+    <div class="terms">
+      <div class="term-card"><b>المساعد الذكي</b><p>برنامج ذكاء اصطناعي تكتب له بلغتك، فيفهم طلبك وينجزه: يكتب، ويحلل، ويعمل على ملفات حاسوبك. وهذه الأداة تعمل مع ثلاثة منها، وهي المذكورة تحت.</p></div>
+      <div class="term-card"><b>كلود كود</b><p>نسخة من مساعد «كلود» من شركة أنثروبيك، تعمل على حاسوبك، وتقرأ ملفاتك وتشغّل البرامج نيابة عنك. تستعمله من تطبيق كلود على الحاسوب أو من نافذة الأوامر. وهو أسهل طريق لإعداد هذه الأداة.</p></div>
+      <div class="term-card"><b>تطبيق كلود</b><p>تطبيق المحادثة المعروف مع «كلود»، على الحاسوب والجوال. نسخة الحاسوب منه تستطيع استعمال هذه الأداة. وما دام تطبيق الحاسوب مفتوحًا، تستعمل الأداة من محادثاتك في تطبيق الجوال أيضًا.</p></div>
+      <div class="term-card"><b>أنتي جرافيتي</b><p>برنامج مساعد ذكي من شركة جوجل، يعمل على حاسوبك بنماذج «جيميناي»، وله تطبيق ونسخة لنافذة الأوامر. يستعمل هذه الأداة بالطريقة نفسها التي يستعملها كلود.</p></div>
+      <div class="term-card"><b>الأداة</b><p>برنامج صغير تضعه على حاسوبك، يصل المساعد الذكي بتيليجرام. فحين تطلب من المساعد شيئًا في تيليجرام، يستعمل المساعد هذا البرنامج لينفذه. ويعمل البرنامج فقط ما دامت محادثتك مع المساعد مفتوحة.</p></div>
+      <div class="term-card"><b>الحساب الخاص</b><p>حساب تيليجرام عادي برقم هاتف، مثل حسابك الذي تستعمله يوميًا. يدخل المساعد إلى تيليجرام بهذا الحساب، فيرى ما يراه صاحب الحساب. والأفضل أن تنشئ للمساعد حسابًا ثانيًا برقم آخر، لا أن تعطيه حسابك الأساسي.</p></div>
+      <div class="term-card"><b>البوت</b><p>حساب آلي في تيليجرام تنشئه بنفسك في دقيقة عن طريق حساب رسمي اسمه «بوت فاذر». البوت لا يحتاج رقم هاتف، لكن تيليجرام يعطيه صلاحيات أقل من الحساب العادي.</p></div>
+      <div class="term-card"><b>القناة والمجموعة</b><p>القناة في تيليجرام ينشر فيها صاحبها وحده، والناس يتابعون. والمجموعة يكتب فيها كل الأعضاء. والمساعد يقرأ القنوات والمجموعات التي دخلها الحساب الذي يعمل به.</p></div>
+      <div class="term-card"><b>المهارة</b><p>مجلد فيه تعليمات مكتوبة للمساعد الذكي، يقرؤها فيعرف كيف ينجز عملًا معينًا خطوة خطوة. والمهارة التي تنزّلها من هذه الصفحة تعلّم المساعد كيف يعدّ أداة تيليجرام معك.</p></div>
+    </div>
+  </div>
+<div class="band">
+  <div class="wrap">
+    <div class="sec-head read">
+      <span class="eyebrow">كيف يعمل</span>
+      <h2>برنامج صغير على حاسوبك يصل المساعد الذكي بتيليجرام</h2>
+      <p class="lede">المساعدات الذكية اليوم تتفق على طريقة موحدة لاستعمال الأدوات، اسمها <bdi class="lt">MCP</bdi>. ومعناها أن أي برنامج على حاسوبك يستطيع أن يعرض على المساعد قائمة بما يقدر عليه، فيعرف المساعد ما في القائمة، ويستعملها حين يحتاجها. وأداة تيليجرام برنامج من هذا النوع.</p>
+    </div>
+    <div class="how">
+      <div>
+        <div class="diagram" aria-hidden="true">
+          <svg viewBox="0 0 520 420" role="img">
+            <path class="wire" d="M120 90 C 210 90, 220 210, 260 210"/>
+            <path class="wire" d="M120 210 L 260 210"/>
+            <path class="wire" d="M120 330 C 210 330, 220 210, 260 210"/>
+            <path class="flow" d="M120 90 C 210 90, 220 210, 260 210"/>
+            <path class="flow" d="M120 330 C 210 330, 220 210, 260 210"/>
+            <path class="wire" d="M260 210 L 400 210"/>
+            <path class="flow" d="M260 210 L 400 210"/>
+            <rect class="node" x="10" y="58" width="150" height="64" rx="14"/>
+            <text class="t" x="85" y="88" text-anchor="middle">كلود كود</text>
+            <text class="s" x="85" y="108" text-anchor="middle">على حاسوبك</text>
+            <rect class="node" x="10" y="178" width="150" height="64" rx="14"/>
+            <text class="t" x="85" y="208" text-anchor="middle">تطبيق كلود</text>
+            <text class="s" x="85" y="228" text-anchor="middle">والجوال عن طريقه</text>
+            <rect class="node" x="10" y="298" width="150" height="64" rx="14"/>
+            <text class="t" x="85" y="328" text-anchor="middle">أنتي جرافيتي</text>
+            <text class="s" x="85" y="348" text-anchor="middle">من جوجل</text>
+            <circle class="hub" cx="262" cy="210" r="46"/>
+            <text class="ht" x="262" y="206" text-anchor="middle">الأداة</text>
+            <text class="ht" x="262" y="226" text-anchor="middle" style="font-size:11px;font-weight:500">على حاسوبك</text>
+            <rect class="node" x="360" y="150" width="150" height="120" rx="18"/>
+            <circle cx="435" cy="190" r="20" fill="var(--sea)"/>
+            <path d="M425 190 l22 -9 -6 22 -5 -7 -8 -2z" fill="var(--ground)"/>
+            <text class="t" x="435" y="236" text-anchor="middle">تيليجرام</text>
+            <text class="s" x="435" y="255" text-anchor="middle">حساب، أو بوت، أو الاثنان</text>
+          </svg>
+        </div>
+        <h3>ما يحدث من لحظة طلبك إلى وصول النتيجة</h3>
+        <div class="flowline">
+          <div class="fl"><i>١</i><p><b>تفتح محادثة مع المساعد</b>فيشغّل المساعد أداة تيليجرام على حاسوبك، وتعرض الأداة على المساعد ما تقدر عليه، ومعها تعليمات تقول للمساعد إن كل ما يخص تيليجرام يؤخذ من هذه الأداة.</p></div>
+          <div class="fl"><i>٢</i><p><b>تكتب طلبك بلغتك</b>مثلًا: «لخّص لي مجموعة الفريق». فيفهم المساعد أن هذا عمل في تيليجرام، ويطلب من الأداة قراءة رسائل المجموعة.</p></div>
+          <div class="fl"><i>٣</i><p><b>الأداة تتصل بتيليجرام</b>بالحساب أو البوت الذي ربطته أنت، من حاسوبك إلى خوادم تيليجرام مباشرة، دون أي شركة أو موقع وسيط.</p></div>
+          <div class="fl"><i>٤</i><p><b>تعود الرسائل إلى المساعد</b>فيكمل المساعد عمله عليها: يلخصها، أو يكتب ردًا، أو يحفظ ملفًا، أو يرسل إليك النتيجة.</p></div>
+          <div class="fl"><i>٥</i><p><b>تغلق المحادثة</b>فيطفئ المساعد الأداة. وما ترسله إلى حساب المساعد بعد ذلك يبقى محفوظًا في تيليجرام، حتى تفتح محادثة جديدة وتطلبه.</p></div>
+        </div>
+      </div>
+      <div>
+        <h3>ما تقدر عليه الأداة بالحساب الخاص</h3>
+        <p style="color:var(--soft)">الأداة لا تحصر المساعد في قائمة أوامر محددة. بل تعطيه واجهة تيليجرام البرمجية كلها، وفيها أكثر من ألفي عملية، فيبحث المساعد فيها عن العملية التي تحقق طلبك، حتى لو كان طلبًا نادرًا.</p>
+        <div class="tools">
+          <div class="tool"><code>api_search</code><b>البحث في دليل تيليجرام</b><span>يبحث المساعد في دليل عمليات تيليجرام كله عن العملية المناسبة لطلبك، مثل تغيير صورة الحساب أو تحويل مجموعة إلى مواضيع.</span></div>
+          <div class="tool"><code>api_call</code><b>تنفيذ أي عملية</b><span>ينفذ المساعد العملية التي وجدها في الدليل، بالحساب الذي ربطته.</span></div>
+          <div class="tool"><code>run</code><b>تنفيذ عمل طويل</b><span>للأعمال التي تحتاج خطوات كثيرة: تنزيل كل ملفات قناة، أو التحاور مع بوت تنزيل خطوة بخطوة، أو جدولة عشرين رسالة.</span></div>
+          <div class="tool"><code>transcribe</code><b>تحويل الصوت إلى نص</b><span>يحوّل المساعد الصوتيات والمقاطع إلى نص مكتوب على حاسوبك نفسه، بنموذج <bdi>Whisper large-v3-turbo</bdi>، مجانًا ودون رفع الصوت إلى أي خدمة. وهذه القدرة اختيارية.</span></div>
+        </div>
+        <h3 style="margin-top:8px">ما تقدر عليه الأداة بالبوت</h3>
+        <div class="tools">
+          <div class="tool"><code>bot_api</code><b>تنفيذ أي عملية للبوتات</b><span>يرسل المساعد بالبوت الرسائل والصور والملفات، ويضبط الأزرار والأوامر وروابط الدعوة.</span></div>
+          <div class="tool"><code>updates</code><b>قراءة ما وصل إلى البوت</b><span>يقرأ المساعد الرسائل والملفات وضغطات الأزرار التي وصلت إلى البوت منذ آخر قراءة.</span></div>
+          <div class="tool"><code>download</code><b>تنزيل ملف</b><span>يحفظ المساعد الملف الذي أُرسل إلى البوت في مجلد التنزيلات على حاسوبك.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></div>
+</section>
+<section class="view" id="setup" data-title="خطوات الإعداد" hidden>
+<div class="page"><div class="band">
+  <div class="wrap">
+    <div class="sec-head read">
+      <span class="eyebrow">الخطوات</span>
+      <h2>ثماني خطوات للإعداد، والمساعد الذكي يرافقك فيها</h2>
+      <p class="lede">المهارة التي تنزّلها من هذه الصفحة تعلّم المساعد هذه الخطوات، فينفذها المساعد معك واحدة بعد الأخرى. وكل خطوة تحتاج يدك أنت عليها علامة واضحة. وأهم قاعدة: كل رقم سري أو رمز تكتبه أنت بنفسك في نافذة الأوامر، ولا تلصقه في المحادثة مع المساعد أبدًا.</p>
+    </div>
+    <div class="app-tabs chips" role="group" aria-label="البرنامج الذي ستستعمله">
+      <button class="chip" type="button" data-app="cc" aria-pressed="true">أستعمل كلود كود</button>
+      <button class="chip" type="button" data-app="ag" aria-pressed="false">أستعمل أنتي جرافيتي</button>
+      <button class="chip" type="button" data-app="ca" aria-pressed="false">أستعمل تطبيق كلود فقط</button>
+    </div>
+    <div class="steps">
+
+      <div class="step">
+        <div class="step-text">
+          <span class="num">١</span>
+          <h3>نزّل المهارة، وضعها في مجلد المهارات</h3>
+          <p>نزّل الحزمة من قسم التنزيل في آخر هذه الصفحة. ثم فُكّ ضغط الملف، وضع المجلد الذي بداخله في مجلد المهارات الخاص بالمساعد الذي تستعمله:</p>
+          <div class="app" data-for="cc"><div class="cmd">~/.claude/skills/telegram-mcp/</div></div>
+          <div class="app" data-for="ag" hidden><div class="cmd">~/.gemini/config/skills/telegram-mcp/</div></div>
+          <div class="app" data-for="ca" hidden><p>تطبيق كلود لا يستطيع تشغيل البرامج على حاسوبك، فلا يستطيع إعداد الأداة بنفسه. لذلك تُعدّ الأداة مرة واحدة عن طريق كلود كود أو أنتي جرافيتي، ثم تضيفها إلى تطبيق كلود في الخطوة السادسة، وتستعملها منه بعد ذلك دائمًا.</p></div>
+        </div>
+        <div class="shot">
+          <div class="win"><div class="win-top"><i></i><i></i><i></i><span>محتوى المهارة</span></div>
+            <div class="term"><span class="h">telegram-mcp/</span>
+  <span class="a">SKILL.md</span>        <span class="h"># تعليمات الإعداد للمساعد</span>
+  <span class="a">README.md</span>       <span class="h"># شرح مختصر لك</span>
+  <span class="a">account/</span>        <span class="h"># أداة الحساب الخاص</span>
+    server.py
+    login.py       <span class="h"># برنامج تسجيل الدخول</span>
+  <span class="a">bot/</span>            <span class="h"># أداة البوت</span>
+    server.py
+    set_token.py   <span class="h"># برنامج حفظ رمز البوت</span></div></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-text">
+          <span class="num">٢</span>
+          <h3>اطلب من المساعد أن يبدأ الإعداد</h3>
+          <p>افتح محادثة جديدة مع المساعد، واكتب له أنك تريد أن تجعل تيليجرام أداة له. فيقرأ المساعد المهارة، ويشرح لك الطرق الثلاثة، ثم يبدأ معك الخطوات.</p>
+        </div>
+        <div class="shot">
+          <div class="win"><div class="win-top"><i></i><i></i><i></i><span>محادثة جديدة مع المساعد</span></div>
+            <div class="chat">
+              <div class="bub me">ساعدني أجعل تيليجرام أداة تستعملها أنت.</div>
+              <div class="bub them">بكل سرور. أمامنا ثلاث طرق: حساب تيليجرام خاص، أو بوت، أو الاثنان معًا. سأشرح لك الفرق بينها، ثم أتأكد أن برنامج بايثون موجود على حاسوبك.</div>
+            </div></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-text">
+          <span class="num">٣</span>
+          <h3>اختر الطريق، والمساعد يجهز ما يحتاجه</h3>
+          <p>اختر الحساب الخاص إن أردت القدرات الكاملة، أو البوت إن أردت بداية أسلم. ثم يجهز المساعد بنفسه بيئة خاصة بالأداة على حاسوبك، ويثبت فيها المكتبة التي تحتاجها. وهذه هي الأوامر التي يكتبها المساعد، ولا تحتاج أن تكتبها أنت:</p>
+          <div class="cmd">python3 -m venv ~/.telegram-mcp/venv
+~/.telegram-mcp/venv/bin/pip install telethon</div>
+        </div>
+        <div class="shot">
+          <div class="win"><div class="win-top"><i></i><i></i><i></i><span>محادثة مع المساعد</span></div>
+            <div class="chat">
+              <div class="bub them">أي طريق تختار؟ ١) حساب خاص ٢) بوت ٣) الاثنان</div>
+              <div class="bub me">الحساب الخاص، بحساب ثانٍ أنشأته لك برقم آخر.</div>
+              <div class="bub them">اختيار مناسب. جهزت البيئة وثبتّ المكتبة. الخطوة التالية تحتاج أن تكتب أنت بعض البيانات بيدك.</div>
+            </div></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-text">
+          <span class="num">٤</span>
+          <span class="you">بيدك أنت · للحساب الخاص فقط</span>
+          <h3>خذ مفتاحي الواجهة من موقع تيليجرام</h3>
+          <p>كل برنامج يدخل إلى تيليجرام بحساب عادي يحتاج مفتاحين من تيليجرام. افتح موقع مطوري تيليجرام، وسجّل الدخول برقم الحساب الذي سيعمل به المساعد، ثم اختر «أدوات تطوير الواجهة»، وأنشئ تطبيقًا بأي اسم. ستظهر لك قيمتان: رقم التطبيق، ورمز التطبيق. اترك الصفحة مفتوحة لتنسخ منها في الخطوة التالية.</p>
+          <div class="cmd">https://my.telegram.org</div>
+        </div>
+        <div class="shot">
+          <div class="win"><div class="win-top"><i></i><i></i><i></i><span>my.telegram.org › API development tools</span></div>
+            <div class="form">
+              <label>App api_id</label><div class="f">1234567</div>
+              <label>App api_hash</label><div class="f blur">a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6</div>
+              <label>App title / Short name</label><div class="f">My assistant</div>
+            </div></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-text">
+          <span class="num">٥</span>
+          <span class="you">بيدك أنت · في نافذة الأوامر</span>
+          <h3>سجّل الدخول مرة واحدة فقط</h3>
+          <p>للحساب الخاص: يفتح لك المساعد نافذة الأوامر ويشغّل فيها برنامج تسجيل الدخول. وأنت تكتب في النافذة بنفسك المفتاحين، ثم رقم الهاتف، ثم الرمز الذي يرسله تيليجرام إلى الحساب، ثم كلمة التحقق بخطوتين إن كانت مفعلة. ويسألك البرنامج في آخره عن اسم حسابك الشخصي في تيليجرام، ليرسل المساعد إليك التذكيرات والملفات.</p>
+          <p>للبوت: افتح في تيليجرام حساب «بوت فاذر»، وأرسل إليه أمر إنشاء بوت جديد، واتبع أسئلته. سيعطيك «بوت فاذر» رمزًا طويلًا، فالصقه في برنامج حفظ الرمز في نافذة الأوامر، ثم اضغط زر «ابدأ» في محادثة بوتك الجديد.</p>
+        </div>
+        <div class="shot" style="display:grid;gap:14px">
+          <div class="win"><div class="win-top"><i></i><i></i><i></i><span>نافذة الأوامر</span></div>
+            <div class="term"><span class="p">$</span> <span class="a">python login.py</span>
+api_id: <span class="a">1234567</span>
+api_hash (hidden while you type):
+Please enter your phone: <span class="a">+90 5•• ••• ••••</span>
+Please enter the code you received: <span class="a">•••••</span>
+Two-step password (hidden):
+<span class="g">Logged in.</span>
+Your @username: <span class="a">@my_personal_account</span>
+<span class="g">Done. Everything is in ~/.telegram-mcp</span></div></div>
+          <div class="win"><div class="win-top"><i></i><i></i><i></i><span>محادثة «بوت فاذر» في تيليجرام</span></div>
+            <div class="chat">
+              <div class="bub me"><bdi class="lt">/newbot</bdi></div>
+              <div class="bub them">Alright, a new bot. How are we going to call it?</div>
+              <div class="bub them">Done! Use this token to access the HTTP API: <bdi class="lt" style="filter:blur(4px)">123456:AAH-xxxxxxxx</bdi></div>
+            </div></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-text">
+          <span class="num">٦</span>
+          <h3>سجّل الأداة في المساعد الذي تستعمله</h3>
+          <div class="app" data-for="cc"><p>يسجل المساعد الأداة في كلود كود بأمر واحد يكتبه هو، فتظهر الأداة في كل مشاريعك:</p><div class="cmd">claude mcp add --scope user telegram -- \
+  ~/.telegram-mcp/venv/bin/python \
+  ~/.telegram-mcp/app/account/server.py</div></div>
+          <div class="app" data-for="ag" hidden><p>يضيف المساعد الأداة إلى ملف أدوات أنتي جرافيتي. وهذا الملف يقرؤه تطبيق أنتي جرافيتي ونسخته لنافذة الأوامر معًا:</p><div class="cmd">~/.gemini/config/mcp_config.json</div></div>
+          <div class="app" data-for="ca" hidden><p>في تطبيق كلود على الحاسوب: افتح قائمة كلود، ثم الإعدادات، ثم قسم المطور، ثم «تعديل الإعدادات». ويستطيع كلود كود أو أنتي جرافيتي أن يضيف الأداة إلى هذا الملف بدلًا منك. ثم أغلق تطبيق كلود تمامًا وافتحه من جديد. ومن بعدها، ما دام تطبيق كلود مفتوحًا على الحاسوب، تستعمل الأداة من محادثاتك في تطبيق الجوال أيضًا.</p></div>
+        </div>
+        <div class="shot">
+          <div class="win"><div class="win-top"><i></i><i></i><i></i><span>ملف إعداد الأدوات</span></div>
+            <div class="json">{
+  <span class="k">"mcpServers"</span>: {
+    <span class="k">"telegram"</span>: {
+      <span class="k">"command"</span>: <span class="v">"~/.telegram-mcp/venv/bin/python"</span>,
+      <span class="k">"args"</span>: [<span class="v">"~/.telegram-mcp/app/account/server.py"</span>]
+    },
+    <span class="k">"telegram-bot"</span>: {
+      <span class="k">"command"</span>: <span class="v">"python3"</span>,
+      <span class="k">"args"</span>: [<span class="v">"~/.telegram-mcp/app/bot/server.py"</span>]
+    }
+  }
+}</div></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-text">
+          <span class="num">٧</span>
+          <span class="you">بيدك أنت · مرة واحدة</span>
+          <h3>أعط المساعد إذنًا عامًا باستعمال الأداة</h3>
+          <p>في أول مرة يستعمل فيها المساعد أداة تيليجرام، يسألك البرنامج: هل تسمح للمساعد بذلك؟ اختر الخيار الذي يسمح بأدوات تيليجرام من الآن فصاعدًا، حتى لا يسألك البرنامج قبل كل خطوة. وتستطيع أن تلغي هذا الإذن من الإعدادات متى شئت.</p>
+        </div>
+        <div class="shot">
+          <div class="win"><div class="win-top"><i></i><i></i><i></i><span>طلب إذن من البرنامج</span></div>
+            <div class="dialog">
+              <div class="q">يريد المساعد استعمال أداة تيليجرام <bdi class="lt">telegram · run</bdi></div>
+              <div class="opt">نعم، هذه المرة فقط</div>
+              <div class="opt pick">نعم، ولا تسألني مرة أخرى عن أدوات تيليجرام</div>
+              <div class="opt">لا</div>
+            </div></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-text">
+          <span class="num">٨</span>
+          <h3>جرّب الأداة، وتأكد أنها تعمل</h3>
+          <p>اطلب من المساعد أن يرسل إليك رسالة على تيليجرام، وأن يذكّرك بعد دقيقتين. فإذا وصلتك الرسالة ثم وصلك التذكير، فالإعداد تم. والأداة تكتب سطرًا في سجل على حاسوبك عن كل استعمال: الوقت، واسم البرنامج الذي استعملها، والعملية، والنتيجة. ولا تكتب في السجل نصوص الرسائل.</p>
+          <div class="cmd">~/.telegram-mcp/calls.log</div>
+        </div>
+        <div class="shot">
+          <div class="win"><div class="win-top"><i></i><i></i><i></i><span>تيليجرام على جوالك</span></div>
+            <div class="chat">
+              <div class="bub them">تجربة: هذه رسالة من المساعد الذكي.</div>
+              <div class="bub them">⏰ تذكير: أرسله تيليجرام في الوقت الذي حددته.</div>
+              <div class="bub me">وصلت الرسالتان 👌</div>
+            </div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+  <div class="wrap">
+    <div class="sec-head read">
+      <span class="eyebrow">الشروط والمتطلبات</span>
+      <h2>ما تحتاجه قبل أن تبدأ الإعداد</h2>
+    </div>
+    <div class="needs">
+      <div class="need"><b>حاسوب</b><span>بنظام ويندوز أو ماك أو لينكس. ويجب أن يكون الحاسوب مشغّلًا حين تطلب من المساعد عملًا في تيليجرام. أما التذكيرات المجدولة فيرسلها تيليجرام بنفسه ولو كان الحاسوب مطفأً.</span></div>
+      <div class="need"><b>برنامج بايثون ٣٫١٠ أو أحدث</b><span>بايثون لغة برمجة مجانية تعمل بها الأداة، وتنزّلها من موقعها الرسمي. والمساعد يتحقق من وجودها في أول خطوة.</span></div>
+      <div class="need"><b>مساعد ذكي يستطيع استعمال الأدوات</b><span>كلود كود، أو تطبيق كلود على الحاسوب، أو أنتي جرافيتي. والأداة نفسها مجانية، ولا تحتاج اشتراكًا غير اشتراكك في المساعد.</span></div>
+      <div class="need"><b>للحساب الخاص: رقم هاتف</b><span>والأفضل رقم ثانٍ تنشئ به حسابًا مستقلًا للمساعد. وللبوت: لا تحتاج إلا تيليجرام نفسه و«بوت فاذر».</span></div>
+    </div>
+  </div>
+</div>
+</section>
+<section class="view" id="safety" data-title="الأمان" hidden>
+<div class="page">
+  <div class="wrap">
+    <div class="sec-head read">
+      <span class="eyebrow">الأمان</span>
+      <h2>ما الذي يمكن أن يسوء، وكيف تحمي حسابك</h2>
+      <p class="lede">هذه الأداة تعطي المساعد الذكي صلاحية العمل في تيليجرام. وهذا نافع ما دمت تعرف المخاطر، وتطبق الحماية التي تقابل كل خطر.</p>
+    </div>
+    <div class="sec-grid">
+      <article class="risk"><span class="lvl">الأهم</span><h3>ملف الدخول يساوي الحساب كله</h3><p>بعد تسجيل الدخول يُحفظ على حاسوبك ملف صغير، ومن يملك هذا الملف يدخل الحساب دون رقم هاتف ولا رمز. والأداة تحفظه في مجلد على حاسوبك لا يقرؤه مستخدم آخر.</p><p class="fix">لا تشارك هذا الملف، ولا ترفعه إلى الإنترنت، ولا تلصقه في محادثة. وإن فقدت حاسوبك، فافتح تيليجرام من جوالك، ثم الإعدادات، ثم الأجهزة، وأنهِ جلسة الحاسوب.</p></article>
+      <article class="risk"><span class="lvl">مهم</span><h3>أعطِ المساعد حسابًا ثانيًا، لا حسابك الأساسي</h3><p>إذا عمل المساعد بحسابك الأساسي، فكل خطأ يقع منه يقع باسمك، وفي محادثاتك الخاصة.</p><p class="fix">أنشئ للمساعد حسابًا مستقلًا برقم هاتف آخر، وأضف هذا الحساب إلى القنوات والمجموعات التي تريد أن يعمل فيها فقط.</p></article>
+      <article class="risk mid"><span class="lvl">انتبه</span><h3>منشورات الآخرين قد تحاول توجيه المساعد</h3><p>المساعد يقرأ منشورات يكتبها أشخاص آخرون. وقد يكتب أحدهم في منشوره جملة موجهة للمساعدات الذكية، يطلب فيها من المساعد أن ينشر شيئًا أو يحذف شيئًا.</p><p class="fix">لا تنفذ الأعمال العلنية أو التي لا رجعة فيها إلا بطلب صريح منك: النشر في المجموعات والقنوات، والحذف، والخروج منها. وتعليمات الأداة نفسها تذكّر المساعد بهذه القاعدة.</p></article>
+      <article class="risk mid"><span class="lvl">انتبه</span><h3>قواعد تيليجرام تسري على حسابك</h3><p>تقول صفحة تيليجرام الرسمية إنها تحظر نهائيًا الحسابات التي تستعمل الواجهة للرسائل الجماعية المزعجة أو الإغراق أو تزييف المشاهدات، وإنها تراقب الحسابات التي تدخل من برامج غير تطبيقات تيليجرام الرسمية.</p><p class="fix">استعمل الأداة استعمالًا شخصيًا طبيعيًا. لا ترسل رسائل جماعية، ولا تجعل المساعد ينضم إلى عشرات القنوات دفعة واحدة.</p></article>
+      <article class="risk low"><span class="lvl">للبوت</span><h3>رمز البوت سرّ مثل ملف الدخول</h3><p>من يملك رمز البوت يتحكم في البوت: يرسل باسم البوت، ويقرأ ما يصل إليه.</p><p class="fix">برنامج حفظ الرمز يحفظه في ملف خاص على حاسوبك، لا في المحادثة. وإن تسرب الرمز، فأرسل إلى «بوت فاذر» أمر الإلغاء، فيعطيك رمزًا جديدًا ويبطل الرمز القديم.</p></article>
+      <article class="risk low"><span class="lvl">خصوصية</span><h3>الرسائل التي يقرؤها المساعد تدخل المحادثة</h3><p>حين يقرأ المساعد رسائل من تيليجرام، تدخل هذه الرسائل محادثتك معه، كما يدخل أي نص تلصقه أنت. وشروط تيليجرام تمنع استعمال بياناته في تدريب نماذج الذكاء الاصطناعي.</p><p class="fix">اطلب من المساعد قراءة ما تحتاجه فقط، ولا تجمع من تيليجرام بيانات لتدريب نموذج.</p></article>
+    </div>
+  </div>
+</div>
+</section>
+<section class="view" id="faq" data-title="أسئلة شائعة" hidden>
+<div class="page">
+  <div class="wrap">
+    <div class="sec-head read"><span class="eyebrow">أسئلة</span><h2>الأسئلة التي يسألها الناس عادة</h2></div>
+    <div class="faq">
+      <details><summary>هل أستطيع استعمال الأداة من الجوال؟</summary><p>نعم، بطريقتين، وكلتاهما تحتاج أن يكون الحاسوب مشغّلًا. الطريقة الأولى: تترك تطبيق كلود مفتوحًا على الحاسوب، فتستطيع محادثاتك العادية في تطبيق كلود على الجوال أن تستعمل الأداة. والطريقة الثانية: تفتح محادثة كلود كود على الحاسوب، وتتحكم بها من الجوال بميزة «التحكم عن بعد».</p></details>
+      <details><summary>هل يرد المساعد وحده على من يراسل الحساب في تيليجرام؟</summary><p>لا. الأداة لا تعمل إلا حين تفتح أنت محادثة مع المساعد وتطلب منه شيئًا. فإذا أردت ردًا آليًا يعمل طوال الوقت على كل من يراسلك، فذلك يحتاج بوتًا يعمل باستمرار على خادم، وهو مشروع آخر غير هذه الأداة.</p></details>
+      <details><summary>هل أدفع شيئًا مقابل الأداة؟</summary><p>لا. الأداة مجانية، وتيليجرام مجاني. وكل ما تحتاجه هو المساعد الذكي الذي تستعمله أصلًا، باشتراكك المعتاد فيه.</p></details>
+      <details><summary>لماذا لا توجد في الأداة قائمة أوامر محددة؟</summary><p>لأن قائمة الأوامر تحصر المساعد فيما خطر في بال من كتب القائمة. أما الواجهة الكاملة فتجعل المساعد قادرًا على كل ما في تيليجرام، حتى الميزات التي يضيفها تيليجرام في تحديثاته القادمة، بعد تحديث المكتبة التي تعمل بها الأداة.</p></details>
+      <details><summary>أين تُحفظ الملفات التي ينزّلها المساعد من تيليجرام؟</summary><p>يحفظها المساعد في مجلد اسمه «تيليجرام» داخل مجلد التنزيلات على حاسوبك، إلا إذا طلبت منه مكانًا آخر، مثل مجلد مشروع معين.</p></details>
+      <details><summary>هل يمكن أن يحظر تيليجرام الحساب؟</summary><p>نعم، إذا استُعمل الحساب للإزعاج أو الرسائل الجماعية. وتيليجرام يقول في صفحته الرسمية إنه يراقب الحسابات التي تستعمل برامج غير رسمية. لذلك ننصح بحساب مستقل للمساعد، وباستعمال طبيعي.</p></details>
+      <details><summary>هل أستطيع رفع الأداة إلى الإنترنت لأستعملها دون حاسوبي؟</summary><p>نعم، وهذا خيار متقدم موجود في المهارة لمن يريده. تعمل الأداة حينها على خادم متصل بالإنترنت، ويصل إليها مساعدك من أي مكان، حتى من محادثات كلود على الجوال دون أن يكون حاسوبك مشغّلًا. لكن ملف الدخول إلى حسابك سيكون على ذلك الخادم، وأي شخص يصل إلى الأداة يتحكم في الحساب. لذلك تشترط المهارة رمز دخول طويلًا واتصالًا مشفرًا، وتنصح بحساب مستقل للمساعد، وتشرح المخاطر قبل أي خطوة.</p></details>
+      <details><summary>كيف أوقف الأداة نهائيًا؟</summary><p>احذف الأداة من إعدادات المساعد الذي تستعمله. ثم افتح تيليجرام، ثم الإعدادات، ثم الأجهزة، وأنهِ جلسة الأداة. ثم احذف مجلد الأداة من حاسوبك. وإذا كنت تستعمل بوتًا، فألغِ رمزه من «بوت فاذر».</p></details>
+    </div>
+  </div>
+</div>
+</section>
+<section class="view" id="get" data-title="التنزيل" hidden>
+<div class="page">
+  <div class="wrap">
+    <div class="sec-head read">
+      <span class="eyebrow">التنزيل</span>
+      <h2>اختر الحزمة التي تناسبك</h2>
+      <p class="lede">كل حزمة مهارة كاملة: مجلد تضعه في مجلد المهارات كما في الخطوة الأولى، فيرافقك المساعد في الإعداد من أوله. ولا تحتوي أي حزمة على مفاتيح أو حسابات أو بيانات لأي شخص.</p>
+    </div>
+    <div class="dl">
+      <article class="pkg main"><span class="tag">مقترحة</span><h3>الحزمة الكاملة</h3><p>المهارة مع أداة الحساب الخاص وأداة البوت. تختار الطريق مع المساعد، وتضيف الطريق الآخر متى شئت.</p><span class="size">ملف مضغوط، نحو ٢٠ كيلوبايت</span><button class="btn main" type="button" data-file="telegram-mcp.zip">نزّل الحزمة الكاملة</button></article>
+      <article class="pkg"><h3>حزمة الحساب الخاص</h3><p>المهارة مع أداة الحساب الخاص فقط، لمن يريد القدرات الكاملة.</p><span class="size">ملف مضغوط، نحو ١٤ كيلوبايت</span><button class="btn" type="button" data-file="telegram-mcp-account.zip">نزّل حزمة الحساب</button></article>
+      <article class="pkg"><h3>حزمة البوت</h3><p>المهارة مع أداة البوت فقط. لا تحتاج أي مكتبة إضافية، وإعدادها أبسط.</p><span class="size">ملف مضغوط، نحو ١٠ كيلوبايت</span><button class="btn" type="button" data-file="telegram-mcp-bot.zip">نزّل حزمة البوت</button></article>
+    </div>
+    <p class="status" id="dlStatus" role="status"></p>
+  </div>
+</div>
+</section>
+<section class="view" id="sources" data-title="المصادر التقنية" hidden>
+<div class="page"><div class="wrap">
+  <div class="sec-head read">
+    <span class="eyebrow">المصادر التقنية</span>
+    <h2>المراجع الرسمية لكل أداة ونموذج وحزمة في هذا الدليل</h2>
+    <p class="lede">كل رقم وحد في هذا الدليل مأخوذ من هذه الصفحات الرسمية. وهنا تجدها مجموعة بحسب الأداة، لمن يريد أن يتحقق بنفسه أو يتعمق أكثر. والروابط تفتح في صفحة جديدة.</p>
+  </div>
+  <div class="srcs">
+    <article class="src"><h3>تيليجرام: واجهة الحسابات</h3><p>الواجهة البرمجية التي يعمل بها الحساب الخاص، وطريقة أخذ مفتاحي التطبيق، وشروط الاستعمال، والرسائل المجدولة.</p>
+      <ul>
+        <li><a href="https://core.telegram.org/api" target="_blank" rel="noopener">core.telegram.org/api</a><span>دليل الواجهة كاملًا</span></li>
+        <li><a href="https://core.telegram.org/api/obtaining_api_id" target="_blank" rel="noopener">core.telegram.org/api/obtaining_api_id</a><span>أخذ مفتاحي التطبيق، وتحذيرات الحظر</span></li>
+        <li><a href="https://core.telegram.org/api/terms" target="_blank" rel="noopener">core.telegram.org/api/terms</a><span>شروط استعمال الواجهة</span></li>
+        <li><a href="https://core.telegram.org/api/scheduled-messages" target="_blank" rel="noopener">core.telegram.org/api/scheduled-messages</a><span>الرسائل المجدولة على خوادم تيليجرام</span></li>
+        <li><a href="https://telegram.org/faq" target="_blank" rel="noopener">telegram.org/faq</a><span>حجم الملفات، وإنهاء الجلسات من «الأجهزة»</span></li>
+      </ul></article>
+    <article class="src"><h3>تيليجرام: واجهة البوتات</h3><p>ما يستطيعه البوت وما لا يستطيعه، وحدود الملفات، ومدة حفظ الرسائل، ووضع الخصوصية في المجموعات.</p>
+      <ul>
+        <li><a href="https://core.telegram.org/bots/api" target="_blank" rel="noopener">core.telegram.org/bots/api</a><span>كل عمليات البوتات، وحدود ٢٠ و٥٠ ميجابايت، وحفظ ٢٤ ساعة</span></li>
+        <li><a href="https://core.telegram.org/bots/features" target="_blank" rel="noopener">core.telegram.org/bots/features</a><span>وضع الخصوصية، والتواصل بين البوتات</span></li>
+        <li><a href="https://core.telegram.org/bots/faq" target="_blank" rel="noopener">core.telegram.org/bots/faq</a><span>الأسئلة الشائعة عن البوتات</span></li>
+      </ul></article>
+    <article class="src"><h3>مكتبة Telethon</h3><p>مكتبة بايثون التي تعمل بها أداة الحساب الخاص، وتتبع تحديثات واجهة تيليجرام.</p>
+      <ul>
+        <li><a href="https://docs.telethon.dev/" target="_blank" rel="noopener">docs.telethon.dev</a><span>التوثيق الرسمي، وتسجيل الدخول، وملفات الجلسة</span></li>
+        <li><a href="https://tl.telethon.dev/" target="_blank" rel="noopener">tl.telethon.dev</a><span>فهرس كل عمليات تيليجرام في المكتبة</span></li>
+        <li><a href="https://github.com/LonamiWebs/Telethon" target="_blank" rel="noopener">github.com/LonamiWebs/Telethon</a><span>الشيفرة المصدرية</span></li>
+        <li><a href="https://pypi.org/project/Telethon/" target="_blank" rel="noopener">pypi.org/project/Telethon</a><span>الإصدارات</span></li>
+      </ul></article>
+    <article class="src"><h3>معيار MCP</h3><p>المعيار المفتوح الذي تتصل به الأداة بالمساعدات الذكية.</p>
+      <ul>
+        <li><a href="https://modelcontextprotocol.io/" target="_blank" rel="noopener">modelcontextprotocol.io</a><span>الموقع الرسمي والمواصفات</span></li>
+        <li><a href="https://modelcontextprotocol.io/quickstart/user" target="_blank" rel="noopener">modelcontextprotocol.io/quickstart/user</a><span>إضافة أداة محلية إلى تطبيق كلود</span></li>
+      </ul></article>
+    <article class="src"><h3>كلود كود وتطبيق كلود</h3><p>تسجيل الأدوات والمهارات، والتحكم عن بعد من الجوال.</p>
+      <ul>
+        <li><a href="https://code.claude.com/docs/en/mcp" target="_blank" rel="noopener">code.claude.com/docs/en/mcp</a><span>تسجيل الأدوات في كلود كود</span></li>
+        <li><a href="https://code.claude.com/docs/en/skills" target="_blank" rel="noopener">code.claude.com/docs/en/skills</a><span>المهارات ومكانها</span></li>
+        <li><a href="https://code.claude.com/docs/en/remote-control" target="_blank" rel="noopener">code.claude.com/docs/en/remote-control</a><span>التحكم بالجلسة من الجوال</span></li>
+        <li><a href="https://support.claude.com/en/articles/12512180-using-skills-in-claude" target="_blank" rel="noopener">support.claude.com: Using skills in Claude</a><span>رفع المهارات إلى تطبيق كلود</span></li>
+      </ul></article>
+    <article class="src"><h3>أنتي جرافيتي من جوجل</h3><p>إضافة الأدوات والمهارات في التطبيق ونسخة نافذة الأوامر.</p>
+      <ul>
+        <li><a href="https://antigravity.google/docs/mcp" target="_blank" rel="noopener">antigravity.google/docs/mcp</a><span>ملف إعداد الأدوات</span></li>
+        <li><a href="https://antigravity.google/docs/skills" target="_blank" rel="noopener">antigravity.google/docs/skills</a><span>المهارات ومكانها</span></li>
+      </ul></article>
+    <article class="src"><h3>نموذج التفريغ Whisper</h3><p>النموذج الذي يحوّل الصوت إلى نص على حاسوبك، والمكتبة التي تشغّله.</p>
+      <ul>
+        <li><a href="https://github.com/openai/whisper" target="_blank" rel="noopener">github.com/openai/whisper</a><span>النموذج، والرخصة، وجدول الدقة لكل لغة</span></li>
+        <li><a href="https://huggingface.co/openai/whisper-large-v3-turbo" target="_blank" rel="noopener">huggingface.co/openai/whisper-large-v3-turbo</a><span>صفحة نموذج large-v3-turbo</span></li>
+        <li><a href="https://github.com/SYSTRAN/faster-whisper" target="_blank" rel="noopener">github.com/SYSTRAN/faster-whisper</a><span>المكتبة التي تشغّل النموذج على المعالج</span></li>
+        <li><a href="https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo" target="_blank" rel="noopener">huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo</a><span>نسخة النموذج التي تنزّلها المكتبة، وهي تحويل من مطور مستقل</span></li>
+      </ul></article>
+    <article class="src"><h3>الرفع إلى الإنترنت (اختياري ومتقدم)</h3><p>مراجع من يريد أن يجعل الأداة متاحة من الإنترنت، وتحذيرات الأمان الرسمية.</p>
+      <ul>
+        <li><a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp" target="_blank" rel="noopener">support.claude.com: Custom connectors</a><span>شروط الموصلات البعيدة في كلود، وتحذيراتها</span></li>
+        <li><a href="https://modelcontextprotocol.io/specification/2025-06-18/basic/security_best_practices" target="_blank" rel="noopener">modelcontextprotocol.io: Security best practices</a><span>قواعد الأمان في معيار MCP</span></li>
+        <li><a href="https://github.com/sparfenyuk/mcp-proxy" target="_blank" rel="noopener">github.com/sparfenyuk/mcp-proxy</a><span>وسيط مفتوح المصدر ينقل الأداة إلى الإنترنت، مع رمز دخول</span></li>
+      </ul></article>
+    <article class="src"><h3>بايثون</h3><p>لغة البرمجة التي تعمل بها الأداتان.</p>
+      <ul>
+        <li><a href="https://www.python.org/downloads/" target="_blank" rel="noopener">python.org/downloads</a><span>التنزيل الرسمي</span></li>
+      </ul></article>
+  </div>
+</div></div>
+</section>
+</main>
+
+<footer><div class="wrap">تعمل أداة الحساب الخاص بمكتبة <bdi class="lt">Telethon</bdi>، وتعمل أداة البوت بواجهة البوتات الرسمية في تيليجرام، وتتصل الأداتان بالمساعدات الذكية بمعيار <bdi class="lt">MCP</bdi>. والأرقام والحدود في هذه الصفحة مأخوذة من الوثائق الرسمية لتيليجرام وأنثروبيك وجوجل، في نوفمبر ٢٠٢٦.</div></footer>
+
+<script>
+(function(){
+  var root = document.documentElement, btn = document.getElementById("themeBtn");
+  function current(){ var t = root.getAttribute("data-theme"); if (t) return t;
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"; }
+  function label(){ btn.textContent = current() === "dark" ? "الوضع الفاتح" : "الوضع الداكن"; }
+  try { var saved = localStorage.getItem("tg-guide-theme"); if (saved) root.setAttribute("data-theme", saved); } catch (e) {}
+  label();
+  btn.addEventListener("click", function(){
+    var next = current() === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("tg-guide-theme", next); } catch (e) {}
+    label();
+  });
+
+  // tabs: one view per hash (#home, #uses, ...); clicks switch directly too
+  var views = document.querySelectorAll(".view"), tabs = document.querySelectorAll("[data-tab]");
+  var ids = Array.prototype.map.call(views, function(v){ return v.id; });
+  function show(id, scroll){
+    if (ids.indexOf(id) === -1) id = "home";
+    views.forEach(function(v){ v.hidden = v.id !== id; });
+    tabs.forEach(function(t){ if (t.getAttribute("data-tab") === id) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current"); });
+    var active = document.querySelector('[data-tab="' + id + '"]');
+    if (active && active.scrollIntoView) { try { active.scrollIntoView({block: "nearest", inline: "center"}); } catch (e) {} }
+    if (scroll) window.scrollTo(0, 0);
+  }
+  document.addEventListener("click", function(e){
+    var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var id = a.getAttribute("href").slice(1);
+    if (ids.indexOf(id) === -1) return;
+    e.preventDefault();
+    show(id, true);
+    try { if (location.hash !== "#" + id) history.pushState(null, "", "#" + id); } catch (err) {}
+  });
+  window.addEventListener("hashchange", function(){ show(location.hash.slice(1), true); });
+  window.addEventListener("popstate", function(){ show(location.hash.slice(1), true); });
+  show(location.hash.slice(1), false);
+
+  // examples: pick a field
+  var cats = document.querySelectorAll(".cat[data-f]"), rows = document.querySelectorAll("#cases .excard");
+  cats.forEach(function(c){ c.addEventListener("click", function(){
+    cats.forEach(function(x){ x.setAttribute("aria-pressed", x === c ? "true" : "false"); });
+    var f = c.getAttribute("data-f");
+    rows.forEach(function(r){ r.hidden = !(f === "all" || r.getAttribute("data-c").split(" ").indexOf(f) !== -1); });
+  }); });
+
+  // setup steps: which app
+  var apps = document.querySelectorAll("[data-app]"), parts = document.querySelectorAll(".app[data-for]");
+  apps.forEach(function(t){ t.addEventListener("click", function(){
+    apps.forEach(function(x){ x.setAttribute("aria-pressed", x === t ? "true" : "false"); });
+    var a = t.getAttribute("data-app");
+    parts.forEach(function(p){ p.hidden = p.getAttribute("data-for") !== a; });
+  }); });
+
+  // downloads through the viewer's save capability
+  var status = document.getElementById("dlStatus"), dl = null;
+  var ready = window.claude && window.claude.use ? window.claude.use("downloads") : Promise.resolve(null);
+  ready.then(function(d){ dl = d;
+    if (!d) status.textContent = "التنزيل يعمل حين تفتح الصفحة في موقع كلود أو تطبيقه. افتحها من هناك لتنزيل الحزم.";
+  }).catch(function(){ status.textContent = "التنزيل غير متاح في هذا العرض."; });
+  document.querySelectorAll("[data-file]").forEach(function(b){ b.addEventListener("click", function(){
+    if (!dl) { status.textContent = "التنزيل يعمل حين تفتح الصفحة في موقع كلود أو تطبيقه."; return; }
+    var name = b.getAttribute("data-file");
+    status.textContent = "أجهّز الملف…";
+    fetch(name.replace(/\.zip$/, ".b64.txt")).then(function(r){ if (!r.ok) throw new Error("fetch"); return r.text(); })
+      .then(function(t){ var bin = atob(t.trim()), bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return dl.save({ filename: name, data: bytes }); })
+      .then(function(){ status.textContent = "نُزّل الملف. فُكّ ضغطه، وضع المجلد في مجلد المهارات كما في الخطوة الأولى."; })
+      .catch(function(e){
+        var code = e && e.code;
+        status.textContent = code === "declined" ? "ألغيت التنزيل. اضغط الزر مرة أخرى متى شئت."
+          : code === "rate_limited" ? "نافذة تنزيل مفتوحة بالفعل. أكملها أولًا."
+          : code === "host_unavailable" ? "هذا التطبيق لا يحفظ الملفات. افتح الصفحة في المتصفح أو على الحاسوب."
+          : "تعذّر التنزيل هنا. افتح الصفحة في المتصفح وحاول مرة أخرى.";
+      });
+  }); });
+})();
+
+</script>
