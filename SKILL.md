@@ -32,7 +32,11 @@ language and in your own simple words:
 | Needs | a phone number and two keys from my.telegram.org | only @BotFather | both |
 | If it leaks | the whole account | the bot only | both |
 
-4. Ask: account, bot, both, or just more explanation? Recommend the account on a second number for wide use,
+4. Security notice, always, before asking: the account path should use a separate Telegram account on another
+   number, not their personal one, added only to the chats it needs. The assistant can read, send and delete
+   whatever that account can, and a leaked login file is the whole account. If they still want their personal
+   account, say the risk once more in one sentence, and continue only after a clear yes.
+5. Ask: account, bot, both, or just more explanation? Recommend the account on a second number for wide use,
    and the bot for a safe start. Wait for the answer.
 
 ## Rule 2. Secrets never enter the chat

@@ -46,6 +46,8 @@ def ask_keys():
 
 async def sign_in(client, errors):
     print("\n  STEP 2 of 3   Phone number")
+    print("  ! SECURITY: use a separate account made for the assistant, not your personal one.")
+    print("    Whatever this account can see, the assistant can read, send and delete.")
     while True:
         phone = input("  Phone with country code (example +905551234567): ").strip().replace(" ", "")
         try:

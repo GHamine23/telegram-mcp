@@ -438,6 +438,9 @@ INTRO = """
 
    3) BOTH      the account for your own work, the bot for other people to write to.
 
+  ! SECURITY: for ACCOUNT, use a separate Telegram account on another number,
+    not your personal one. Add it only to the chats it needs.
+
   Nothing is installed or linked until you choose.
 """
 
