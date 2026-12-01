@@ -406,6 +406,8 @@ footer{padding-block:40px 60px;border-top:1px solid var(--line);color:var(--mute
 .repo div{display:grid;gap:4px;min-width:0}.repo span{color:var(--soft);font-size:.95rem}
 .step-text,.shot,.steps{grid-template-columns:minmax(0,1fr)}.step-text>*,.shot>*,.app{min-width:0;max-width:100%}
 @media (max-width:900px){.step{grid-template-columns:minmax(0,1fr)}}
+.term .r{color:var(--risk)}.after{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px}.after .risk>*{min-width:0}.warn{margin:0;padding-inline-start:1.2em;color:var(--soft);display:grid;gap:6px}
+@media (max-width:900px){.after{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -576,7 +578,7 @@ footer{padding-block:40px 60px;border-top:1px solid var(--line);color:var(--mute
       <a class="go-card" href="#uses"><b>أمثلة الاستعمال</b><span>ثلاثة وعشرون مثالًا في سبعة مجالات، أولها الإشراف على البرامج الإلكترونية، ثم التعلم والعمل والمحتوى والبرمجة والتجارة والحياة اليومية.</span></a>
       <a class="go-card" href="#paths"><b>حساب خاص أم بوت؟</b><span>الطرق الثلاثة لربط المساعد بتيليجرام، وما يقدر عليه كل طريق.</span></a>
       <a class="go-card" href="#how"><b>كيف تعمل الأداة</b><span>شرح الأسماء والمصطلحات، ورحلة طلبك من المحادثة إلى تيليجرام.</span></a>
-      <a class="go-card" href="#setup"><b>خطوات الإعداد</b><span>ثماني خطوات بالصور، والمساعد يرافقك فيها، ثم الشروط والمتطلبات.</span></a>
+      <a class="go-card" href="#setup"><b>خطوات الإعداد</b><span>ثلاث خطوات بالصور، والربط والاختبار تلقائيان، ثم الرفع الاختياري والمتطلبات.</span></a>
       <a class="go-card" href="#safety"><b>الأمان</b><span>ستة مخاطر يجب أن تعرفها، والحماية التي تقابل كل خطر.</span></a>
       <a class="go-card" href="#faq"><b>أسئلة شائعة</b><span>الجوال، والتكلفة، والحظر، وإيقاف الأداة.</span></a>
       <a class="go-card src-card" href="#sources"><b>المصادر التقنية</b><span>المراجع الرسمية لكل أداة ونموذج وحزمة: تيليجرام، وTelethon، وMCP، وكلود، وأنتي جرافيتي، وWhisper.</span></a>
@@ -897,180 +899,79 @@ footer{padding-block:40px 60px;border-top:1px solid var(--line);color:var(--mute
   <div class="wrap">
     <div class="sec-head read">
       <span class="eyebrow">الخطوات</span>
-      <h2>ثماني خطوات للإعداد، والمساعد الذكي يرافقك فيها</h2>
-      <p class="lede">المهارة التي تنزّلها من هذه الصفحة تعلّم المساعد هذه الخطوات، فينفذها المساعد معك واحدة بعد الأخرى. وكل خطوة تحتاج يدك أنت عليها علامة واضحة. وأهم قاعدة: كل رقم سري أو رمز تكتبه أنت بنفسك في نافذة الأوامر، ولا تلصقه في المحادثة مع المساعد أبدًا.</p>
-    </div>
-    <div class="app-tabs chips" role="group" aria-label="البرنامج الذي ستستعمله">
-      <button class="chip" type="button" data-app="cc" aria-pressed="true">أستعمل كلود كود</button>
-      <button class="chip" type="button" data-app="ag" aria-pressed="false">أستعمل أنتي جرافيتي</button>
-      <button class="chip" type="button" data-app="ca" aria-pressed="false">أستعمل تطبيق كلود فقط</button>
+      <h2>ثلاث خطوات، وبرنامج الإعداد يقوم بالباقي</h2>
+      <p class="lede">المساعد الذكي يشرح لك الطرق أولًا ويسألك أيها تريد، ولا يثبّت شيئًا ولا يربط شيئًا قبل أن تختار. وكل سر تكتبه أنت في نافذة الأوامر، لا في المحادثة.</p>
     </div>
     <div class="steps">
-
       <div class="step">
-        <div class="step-text">
-          <span class="num">١</span>
-          <h3>نزّل المهارة، وضعها في مجلد المهارات</h3>
-          <p>نزّل الحزمة من قسم التنزيل في آخر هذه الصفحة. ثم فُكّ ضغط الملف، وضع المجلد الذي بداخله في مجلد المهارات الخاص بالمساعد الذي تستعمله:</p>
-          <div class="app" data-for="cc"><div class="cmd">~/.claude/skills/telegram-mcp/</div></div>
-          <div class="app" data-for="ag" hidden><div class="cmd">~/.gemini/config/skills/telegram-mcp/</div></div>
-          <div class="app" data-for="ca" hidden><p>تطبيق كلود لا يستطيع تشغيل البرامج على حاسوبك، فلا يستطيع إعداد الأداة بنفسه. لذلك تُعدّ الأداة مرة واحدة عن طريق كلود كود أو أنتي جرافيتي، ثم تضيفها إلى تطبيق كلود في الخطوة السادسة، وتستعملها منه بعد ذلك دائمًا.</p></div>
+        <div class="step-text"><span class="num">١</span>
+          <h3>نزّل المهارة واطلب من المساعد أن يبدأ</h3>
+          <p>نزّل الحزمة من تبويب «التنزيل»، وفُكّ ضغطها، وضع مجلدها في مجلد المهارات. ثم افتح محادثة جديدة واكتب: «ساعدني أجعل تيليجرام أداة لك».</p>
+          <p>مجلد المهارات في كلود كود:</p><div class="cmd">~/.claude/skills/</div>
+          <p>ومجلدها في أنتي جرافيتي، إن كنت تستعمله:</p><div class="cmd">~/.gemini/config/skills/</div>
         </div>
-        <div class="shot">
-          <div class="win"><div class="win-top"><i></i><i></i><i></i><span>محتوى المهارة</span></div>
-            <div class="term"><span class="h">telegram-mcp/</span>
-  <span class="a">SKILL.md</span>        <span class="h"># تعليمات الإعداد للمساعد</span>
-  <span class="a">README.md</span>       <span class="h"># شرح مختصر لك</span>
-  <span class="a">account/</span>        <span class="h"># أداة الحساب الخاص</span>
-    server.py
-    login.py       <span class="h"># برنامج تسجيل الدخول</span>
-  <span class="a">bot/</span>            <span class="h"># أداة البوت</span>
-    server.py
-    set_token.py   <span class="h"># برنامج حفظ رمز البوت</span></div></div>
-        </div>
+        <div class="shot"><div class="win"><div class="win-top"><i></i><i></i><i></i><span>المساعد يعرّف ويسأل أولًا</span></div>
+          <div class="chat">
+            <div class="bub me">ساعدني أجعل تيليجرام أداة لك.</div>
+            <div class="bub them">هذه أداة أستعملها حين تطلب مني، ولا تعمل وحدها ولا ترد على الناس. وأمامك ثلاث طرق:<br>١) حساب: أقرأ القديم، وأجدول التذكيرات، وأستعمل البوتات. يحتاج رقم هاتف.<br>٢) بوت: يرسل إليك ويستقبل من الناس، ولا يقرأ القديم. لا يحتاج رقمًا.<br>٣) الاثنان معًا.<br>أيها تريد؟ لن أثبّت شيئًا قبل جوابك.</div>
+            <div class="bub me">الحساب.</div>
+          </div></div></div>
       </div>
-
       <div class="step">
-        <div class="step-text">
-          <span class="num">٢</span>
-          <h3>اطلب من المساعد أن يبدأ الإعداد</h3>
-          <p>افتح محادثة جديدة مع المساعد، واكتب له أنك تريد أن تجعل تيليجرام أداة له. فيقرأ المساعد المهارة، ويشرح لك الطرق الثلاثة، ثم يبدأ معك الخطوات.</p>
+        <div class="step-text"><span class="num">٢</span><span class="you">بيدك أنت · في نافذة الأوامر</span>
+          <h3>سجّل الدخول بأمر واحد</h3>
+          <p>يجهز المساعد الملفات، ثم يعطيك أمرًا واحدًا تكتبه في نافذة الأوامر. والأمر يسألك عن شيء واحد في كل مرة:</p>
+          <p><b>للحساب:</b> المفتاحان من الموقع الرسمي، ثم رقم الهاتف، ثم الرمز الذي يصلك في تيليجرام.</p><div class="cmd">https://my.telegram.org</div>
+          <p><b>للبوت:</b> الرمز الذي يعطيك إياه «بوت فاذر» في تيليجرام بعد أن ترسل إليه:</p><div class="cmd">/newbot</div>
+          <p>إن أخطأت في الكتابة ظهرت علامة ✖ حمراء ومعها السبب، وأعاد السؤال.</p>
         </div>
-        <div class="shot">
-          <div class="win"><div class="win-top"><i></i><i></i><i></i><span>محادثة جديدة مع المساعد</span></div>
-            <div class="chat">
-              <div class="bub me">ساعدني أجعل تيليجرام أداة تستعملها أنت.</div>
-              <div class="bub them">بكل سرور. أمامنا ثلاث طرق: حساب تيليجرام خاص، أو بوت، أو الاثنان معًا. سأشرح لك الفرق بينها، ثم أتأكد أن برنامج بايثون موجود على حاسوبك.</div>
-            </div></div>
-        </div>
+        <div class="shot"><div class="win"><div class="win-top"><i></i><i></i><i></i><span>نافذة الأوامر</span></div>
+          <div class="term"><span class="a">STEP 1 of 3   Your two app keys</span>
+api_id (a number): <span class="a">abc</span>
+<span class="r">✖ api_id has digits only. Copy it again.</span>
+api_id (a number): <span class="a">1234567</span>
+api_hash (hidden while you paste):
+<span class="g">✔ keys look right</span>
+<span class="a">STEP 2 of 3   Phone number</span>
+<span class="g">✔ Telegram sent a code to this account</span>
+<span class="a">STEP 3 of 3   Code</span>
+<span class="g">✔ signed in</span></div></div></div>
       </div>
-
       <div class="step">
-        <div class="step-text">
-          <span class="num">٣</span>
-          <h3>اختر الطريق، والمساعد يجهز ما يحتاجه</h3>
-          <p>اختر الحساب الخاص إن أردت القدرات الكاملة، أو البوت إن أردت بداية أسلم. ثم يجهز المساعد بنفسه بيئة خاصة بالأداة على حاسوبك، ويثبت فيها المكتبة التي تحتاجها. وهذه هي الأوامر التي يكتبها المساعد، ولا تحتاج أن تكتبها أنت:</p>
-          <div class="cmd">python3 -m venv ~/.telegram-mcp/venv
-~/.telegram-mcp/venv/bin/pip install telethon</div>
+        <div class="step-text"><span class="num">٣</span>
+          <h3>الربط والاختبار تلقائيان</h3>
+          <p>بعد الدخول يبحث البرنامج عن المساعدات الموجودة على حاسوبك: كلود كود، وتطبيق كلود، وأنتي جرافيتي. ويسألك عن كل واحد وجده: هل أربطه؟ فإن لم يكن عندك أحدها فلن يسألك عنه.</p>
+          <p>ثم يختبر الأداة. فإن ظهرت <b>ALL DONE</b> خضراء فقد تم كل شيء. وإن ظهر سطر أحمر فتحته الحل بعد كلمة <b>FIX</b>.</p>
+          <p>أغلق المساعد الذي ربطته وافتحه، واكتب له: «أرسل لي رسالة تجربة على تيليجرام»، واسمح للأداة حين يسألك.</p>
         </div>
-        <div class="shot">
-          <div class="win"><div class="win-top"><i></i><i></i><i></i><span>محادثة مع المساعد</span></div>
-            <div class="chat">
-              <div class="bub them">أي طريق تختار؟ ١) حساب خاص ٢) بوت ٣) الاثنان</div>
-              <div class="bub me">الحساب الخاص، بحساب ثانٍ أنشأته لك برقم آخر.</div>
-              <div class="bub them">اختيار مناسب. جهزت البيئة وثبتّ المكتبة. الخطوة التالية تحتاج أن تكتب أنت بعض البيانات بيدك.</div>
-            </div></div>
-        </div>
-      </div>
+        <div class="shot"><div class="win"><div class="win-top"><i></i><i></i><i></i><span>نافذة الأوامر</span></div>
+          <div class="term">Found on this computer: <span class="a">Claude Code, Claude app</span>
+Link Claude Code? (y/n): <span class="a">y</span>
+Link Claude app? (y/n): <span class="a">y</span>
+<span class="g">✔ DONE    Claude Code</span>
+<span class="g">✔ DONE    Claude app</span>
+<span class="g">✔ DONE    the account tool reached Telegram</span>
 
-      <div class="step">
-        <div class="step-text">
-          <span class="num">٤</span>
-          <span class="you">بيدك أنت · للحساب الخاص فقط</span>
-          <h3>خذ مفتاحي الواجهة من موقع تيليجرام</h3>
-          <p>كل برنامج يدخل إلى تيليجرام بحساب عادي يحتاج مفتاحين من تيليجرام. افتح موقع مطوري تيليجرام، وسجّل الدخول برقم الحساب الذي سيعمل به المساعد، ثم اختر «أدوات تطوير الواجهة»، وأنشئ تطبيقًا بأي اسم. ستظهر لك قيمتان: رقم التطبيق، ورمز التطبيق. اترك الصفحة مفتوحة لتنسخ منها في الخطوة التالية.</p>
-          <div class="cmd">https://my.telegram.org</div>
-        </div>
-        <div class="shot">
-          <div class="win"><div class="win-top"><i></i><i></i><i></i><span>my.telegram.org › API development tools</span></div>
-            <div class="form">
-              <label>App api_id</label><div class="f">1234567</div>
-              <label>App api_hash</label><div class="f blur">a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6</div>
-              <label>App title / Short name</label><div class="f">My assistant</div>
-            </div></div>
-        </div>
+<span class="g">✔ ALL DONE. Telegram is now a tool
+  for your assistant.</span></div></div></div>
       </div>
+    </div>
 
-      <div class="step">
-        <div class="step-text">
-          <span class="num">٥</span>
-          <span class="you">بيدك أنت · في نافذة الأوامر</span>
-          <h3>سجّل الدخول مرة واحدة فقط</h3>
-          <p>للحساب الخاص: يفتح لك المساعد نافذة الأوامر ويشغّل فيها برنامج تسجيل الدخول. وأنت تكتب في النافذة بنفسك المفتاحين، ثم رقم الهاتف، ثم الرمز الذي يرسله تيليجرام إلى الحساب، ثم كلمة التحقق بخطوتين إن كانت مفعلة. ويسألك البرنامج في آخره عن اسم حسابك الشخصي في تيليجرام، ليرسل المساعد إليك التذكيرات والملفات.</p>
-          <p>للبوت: افتح في تيليجرام حساب «بوت فاذر»، وأرسل إليه أمر إنشاء بوت جديد، واتبع أسئلته. سيعطيك «بوت فاذر» رمزًا طويلًا، فالصقه في برنامج حفظ الرمز في نافذة الأوامر، ثم اضغط زر «ابدأ» في محادثة بوتك الجديد.</p>
-        </div>
-        <div class="shot" style="display:grid;gap:14px">
-          <div class="win"><div class="win-top"><i></i><i></i><i></i><span>نافذة الأوامر</span></div>
-            <div class="term"><span class="p">$</span> <span class="a">python login.py</span>
-api_id: <span class="a">1234567</span>
-api_hash (hidden while you type):
-Please enter your phone: <span class="a">+90 5•• ••• ••••</span>
-Please enter the code you received: <span class="a">•••••</span>
-Two-step password (hidden):
-<span class="g">Logged in.</span>
-Your @username: <span class="a">@my_personal_account</span>
-<span class="g">Done. Everything is in ~/.telegram-mcp</span></div></div>
-          <div class="win"><div class="win-top"><i></i><i></i><i></i><span>محادثة «بوت فاذر» في تيليجرام</span></div>
-            <div class="chat">
-              <div class="bub me"><bdi class="lt">/newbot</bdi></div>
-              <div class="bub them">Alright, a new bot. How are we going to call it?</div>
-              <div class="bub them">Done! Use this token to access the HTTP API: <bdi class="lt" style="filter:blur(4px)">123456:AAH-xxxxxxxx</bdi></div>
-            </div></div>
-        </div>
-      </div>
-
-      <div class="step">
-        <div class="step-text">
-          <span class="num">٦</span>
-          <h3>سجّل الأداة في المساعد الذي تستعمله</h3>
-          <div class="app" data-for="cc"><p>يسجل المساعد الأداة في كلود كود بأمر واحد يكتبه هو، فتظهر الأداة في كل مشاريعك:</p><div class="cmd">claude mcp add --scope user telegram -- \
-  ~/.telegram-mcp/venv/bin/python \
-  ~/.telegram-mcp/app/account/server.py</div></div>
-          <div class="app" data-for="ag" hidden><p>يضيف المساعد الأداة إلى ملف أدوات أنتي جرافيتي. وهذا الملف يقرؤه تطبيق أنتي جرافيتي ونسخته لنافذة الأوامر معًا:</p><div class="cmd">~/.gemini/config/mcp_config.json</div></div>
-          <div class="app" data-for="ca" hidden><p>في تطبيق كلود على الحاسوب: افتح قائمة كلود، ثم الإعدادات، ثم قسم المطور، ثم «تعديل الإعدادات». ويستطيع كلود كود أو أنتي جرافيتي أن يضيف الأداة إلى هذا الملف بدلًا منك. ثم أغلق تطبيق كلود تمامًا وافتحه من جديد. ومن بعدها، ما دام تطبيق كلود مفتوحًا على الحاسوب، تستعمل الأداة من محادثاتك في تطبيق الجوال أيضًا.</p></div>
-        </div>
-        <div class="shot">
-          <div class="win"><div class="win-top"><i></i><i></i><i></i><span>ملف إعداد الأدوات</span></div>
-            <div class="json">{
-  <span class="k">"mcpServers"</span>: {
-    <span class="k">"telegram"</span>: {
-      <span class="k">"command"</span>: <span class="v">"~/.telegram-mcp/venv/bin/python"</span>,
-      <span class="k">"args"</span>: [<span class="v">"~/.telegram-mcp/app/account/server.py"</span>]
-    },
-    <span class="k">"telegram-bot"</span>: {
-      <span class="k">"command"</span>: <span class="v">"python3"</span>,
-      <span class="k">"args"</span>: [<span class="v">"~/.telegram-mcp/app/bot/server.py"</span>]
-    }
-  }
-}</div></div>
-        </div>
-      </div>
-
-      <div class="step">
-        <div class="step-text">
-          <span class="num">٧</span>
-          <span class="you">بيدك أنت · مرة واحدة</span>
-          <h3>أعط المساعد إذنًا عامًا باستعمال الأداة</h3>
-          <p>في أول مرة يستعمل فيها المساعد أداة تيليجرام، يسألك البرنامج: هل تسمح للمساعد بذلك؟ اختر الخيار الذي يسمح بأدوات تيليجرام من الآن فصاعدًا، حتى لا يسألك البرنامج قبل كل خطوة. وتستطيع أن تلغي هذا الإذن من الإعدادات متى شئت.</p>
-        </div>
-        <div class="shot">
-          <div class="win"><div class="win-top"><i></i><i></i><i></i><span>طلب إذن من البرنامج</span></div>
-            <div class="dialog">
-              <div class="q">يريد المساعد استعمال أداة تيليجرام <bdi class="lt">telegram · run</bdi></div>
-              <div class="opt">نعم، هذه المرة فقط</div>
-              <div class="opt pick">نعم، ولا تسألني مرة أخرى عن أدوات تيليجرام</div>
-              <div class="opt">لا</div>
-            </div></div>
-        </div>
-      </div>
-
-      <div class="step">
-        <div class="step-text">
-          <span class="num">٨</span>
-          <h3>جرّب الأداة، وتأكد أنها تعمل</h3>
-          <p>اطلب من المساعد أن يرسل إليك رسالة على تيليجرام، وأن يذكّرك بعد دقيقتين. فإذا وصلتك الرسالة ثم وصلك التذكير، فالإعداد تم. والأداة تكتب سطرًا في سجل على حاسوبك عن كل استعمال: الوقت، واسم البرنامج الذي استعملها، والعملية، والنتيجة. ولا تكتب في السجل نصوص الرسائل.</p>
-          <div class="cmd">~/.telegram-mcp/calls.log</div>
-        </div>
-        <div class="shot">
-          <div class="win"><div class="win-top"><i></i><i></i><i></i><span>تيليجرام على جوالك</span></div>
-            <div class="chat">
-              <div class="bub them">تجربة: هذه رسالة من المساعد الذكي.</div>
-              <div class="bub them">⏰ تذكير: أرسله تيليجرام في الوقت الذي حددته.</div>
-              <div class="bub me">وصلت الرسالتان 👌</div>
-            </div></div>
-        </div>
-      </div>
-
+    <div class="after">
+      <article class="risk"><span class="lvl">اختياري · بعد أن تنتهي</span><h3>الرفع إلى الإنترنت، لمن أراد</h3>
+        <p>بعد نجاح الاختبار يسألك المساعد: هل تريد أن تعمل الأداة وحاسوبك مطفأ؟ أكثر الناس لا يحتاجونه، فتطبيق كلود المفتوح على الحاسوب يكفي لاستعمالها من الجوال. وقبل أن توافق اعرف ما فيه:</p>
+        <ul class="warn">
+          <li>دخولك إلى تيليجرام يصير في برنامج يُوصَل إليه من الإنترنت.</li>
+          <li>من حصل على مفتاح الوصول تحكّم في الحساب: يقرأ، ويرسل، ويحذف.</li>
+          <li>أداة الحساب تستطيع تشغيل البرامج على الجهاز الذي تعمل عليه، فاجعله خادمًا مستقلًا لا حاسوبك.</li>
+          <li>منشورات الآخرين قد تحاول خداع المساعد.</li>
+        </ul>
+        <p class="fix">حساب مستقل، وخادم مستقل، ومفتاح وصول طويل يصنعه البرنامج، واتصال مشفر. ولا يبدأ البرنامج إلا بعد أن تكتب موافقتك بيدك.</p></article>
+      <article class="risk low"><span class="lvl">في أي وقت</span><h3>اعرف ما تم، أو ألغِ كل شيء</h3>
+        <p>يعرض لك ما تم وما لم يتم، بعلامة لكل سطر:</p><div class="cmd">python3 ~/.telegram-mcp/app/setup.py status</div>
+        <p>يفك الربط من كل المساعدات:</p><div class="cmd">python3 ~/.telegram-mcp/app/setup.py disconnect</div>
+        <p>بلا مهارة ولا مساعد: افتح نافذة الأوامر داخل المجلد بعد فك ضغطه، واكتب:</p><div class="cmd">python3 setup.py</div>
+        <p>وفي ويندوز اكتب «py» مكان «python3».</p></article>
     </div>
   </div>
 </div>
@@ -1133,9 +1034,9 @@ Your @username: <span class="a">@my_personal_account</span>
       <p class="lede">كل حزمة مهارة كاملة: مجلد تضعه في مجلد المهارات كما في الخطوة الأولى، فيرافقك المساعد في الإعداد من أوله. ولا تحتوي أي حزمة على مفاتيح أو حسابات أو بيانات لأي شخص.</p>
     </div>
     <div class="dl">
-      <article class="pkg main"><span class="tag">مقترحة</span><h3>الحزمة الكاملة</h3><p>المهارة مع أداة الحساب الخاص وأداة البوت. تختار الطريق مع المساعد، وتضيف الطريق الآخر متى شئت.</p><span class="size">ملف مضغوط، نحو ٢٠ كيلوبايت</span><a class="btn main" href="telegram-mcp.zip" download>نزّل الحزمة الكاملة</a></article>
-      <article class="pkg"><h3>حزمة الحساب الخاص</h3><p>المهارة مع أداة الحساب الخاص فقط، لمن يريد القدرات الكاملة.</p><span class="size">ملف مضغوط، نحو ١٤ كيلوبايت</span><a class="btn" href="telegram-mcp-account.zip" download>نزّل حزمة الحساب</a></article>
-      <article class="pkg"><h3>حزمة البوت</h3><p>المهارة مع أداة البوت فقط. لا تحتاج أي مكتبة إضافية، وإعدادها أبسط.</p><span class="size">ملف مضغوط، نحو ١٠ كيلوبايت</span><a class="btn" href="telegram-mcp-bot.zip" download>نزّل حزمة البوت</a></article>
+      <article class="pkg main"><span class="tag">مقترحة</span><h3>الحزمة الكاملة</h3><p>المهارة مع أداة الحساب الخاص وأداة البوت. تختار الطريق مع المساعد، وتضيف الطريق الآخر متى شئت.</p><span class="size">ملف مضغوط، نحو ٢٩ كيلوبايت</span><a class="btn main" href="telegram-mcp.zip" download>نزّل الحزمة الكاملة</a></article>
+      <article class="pkg"><h3>حزمة الحساب الخاص</h3><p>المهارة مع أداة الحساب الخاص فقط، لمن يريد القدرات الكاملة.</p><span class="size">ملف مضغوط، نحو ٢٣ كيلوبايت</span><a class="btn" href="telegram-mcp-account.zip" download>نزّل حزمة الحساب</a></article>
+      <article class="pkg"><h3>حزمة البوت</h3><p>المهارة مع أداة البوت فقط. لا تحتاج أي مكتبة إضافية، وإعدادها أبسط.</p><span class="size">ملف مضغوط، نحو ١٨ كيلوبايت</span><a class="btn" href="telegram-mcp-bot.zip" download>نزّل حزمة البوت</a></article>
     </div>
     <p class="status">بعد التنزيل: فُكّ ضغط الملف، وضع المجلد في مجلد المهارات كما في الخطوة الأولى.</p>
     <div class="repo">

@@ -1,16 +1,9 @@
 #!/usr/bin/env python3
-"""Log the Telegram account in once. Run it yourself in a terminal:
+"""Sign the Telegram account in. Run it through setup.py, in your own terminal.
 
-    python login.py
-
-It asks for your api_id and api_hash (from https://my.telegram.org), then your
-phone number, the code Telegram sends you, and your two-step password if you
-have one. Nothing you type here goes to any AI conversation.
-
-It saves, in ~/.telegram-mcp (readable only by you):
-    api.json         your api_id and api_hash
-    account.session  the login itself: whoever has this file controls the account
-    owner.json       optional: your personal account, so the assistant can reach you
+Nothing typed here goes to any AI conversation. It saves in ~/.telegram-mcp,
+readable only by you: api.json (your app keys), account.session (the login:
+whoever has this file controls the account) and, if you want, owner.json.
 """
 
 import asyncio
@@ -23,62 +16,112 @@ from pathlib import Path
 HOME = Path(os.environ.get("TELEGRAM_MCP_HOME", Path.home() / ".telegram-mcp"))
 
 
-def private_write(path: Path, data: dict) -> None:
+def private_write(path, data):
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w") as f:
         json.dump(data, f)
 
 
-async def main() -> int:
+def problem(text):
+    print(f"\n  ✖ {text}")
+    return 1
+
+
+def ask_keys():
+    print("\n  STEP 1 of 3   Your two app keys")
+    print("  Open  https://my.telegram.org  > API development tools > create an app (any name).")
+    while True:
+        api_id = input("  api_id   (a number): ").strip()
+        if api_id.isdigit():
+            break
+        print("  ✖ api_id has digits only. Copy it again.")
+    while True:
+        api_hash = getpass.getpass("  api_hash (hidden while you paste): ").strip()
+        if len(api_hash) == 32 and api_hash.isalnum():
+            break
+        print("  ✖ api_hash has exactly 32 letters and digits. Copy it again.")
+    print("  ✔ keys look right")
+    return {"api_id": int(api_id), "api_hash": api_hash}
+
+
+async def sign_in(client, errors):
+    print("\n  STEP 2 of 3   Phone number")
+    while True:
+        phone = input("  Phone with country code (example +905551234567): ").strip().replace(" ", "")
+        try:
+            await client.send_code_request(phone)
+            break
+        except errors.PhoneNumberInvalidError:
+            print("  ✖ Telegram does not know this number. Write it with + and the country code.")
+    print("  ✔ Telegram sent a code to this account (look inside Telegram first)")
+    print("\n  STEP 3 of 3   Code")
+    while True:
+        try:
+            await client.sign_in(phone, input("  Code: ").strip())
+            return
+        except errors.PhoneCodeInvalidError:
+            print("  ✖ Wrong code. Try again.")
+        except errors.SessionPasswordNeededError:
+            print("  ✔ code accepted. This account also has a two-step password.")
+            break
+    while True:
+        try:
+            await client.sign_in(password=getpass.getpass("  Two-step password (hidden): "))
+            return
+        except errors.PasswordHashInvalidError:
+            print("  ✖ Wrong password. Try again.")
+
+
+async def main():
     try:
-        from telethon import TelegramClient
+        from telethon import TelegramClient, errors
     except ImportError:
-        print("Telethon is missing. Install it first:  pip install telethon")
-        return 1
+        return problem("Telethon is missing. Run the setup again.")
     HOME.mkdir(parents=True, exist_ok=True)
-    try:
-        os.chmod(HOME, 0o700)
-    except OSError:
-        pass
+    os.chmod(HOME, 0o700)
+    os.umask(0o077)
     api_file = HOME / "api.json"
-    if api_file.exists():
-        keys = json.loads(api_file.read_text())
-        print(f"Using the API keys saved in {api_file}")
-    else:
-        print("Open https://my.telegram.org, sign in, choose 'API development tools',")
-        print("create an app (any name), then copy the two values here.")
-        api_id = input("api_id: ").strip()
-        api_hash = getpass.getpass("api_hash (hidden while you type): ").strip()
-        if not api_id.isdigit() or len(api_hash) < 20:
-            print("These do not look right: api_id is a number, api_hash is a long code.")
-            return 1
-        keys = {"api_id": int(api_id), "api_hash": api_hash}
-        private_write(api_file, keys)
-
-    session = HOME / "account.session"
-    client = TelegramClient(str(session), keys["api_id"], keys["api_hash"],
-                            device_model="Telegram MCP (AI assistant)")
-    # Telethon asks for the phone number, the login code and the two-step password itself.
-    await client.start(password=lambda: getpass.getpass("Two-step password (hidden): "))
-    me = await client.get_me()
-    await client.disconnect()
     try:
-        os.chmod(session, 0o600)
-    except OSError:
-        pass
-    print(f"\nLogged in as {me.first_name or ''} (id {me.id}).")
-
+        keys = json.loads(api_file.read_text())
+        keys = {"api_id": int(keys["api_id"]), "api_hash": str(keys["api_hash"])}
+        print("  ✔ using the app keys you saved before")
+    except (OSError, ValueError, KeyError, TypeError):
+        keys = ask_keys()
+    client = TelegramClient(str(HOME / "account.session"), keys["api_id"], keys["api_hash"],
+                            device_model="Telegram MCP (AI assistant)")
+    try:
+        await client.connect()
+        if not await client.is_user_authorized():
+            await sign_in(client, errors)
+        me = await client.get_me()
+    except errors.ApiIdInvalidError:
+        api_file.unlink(missing_ok=True)
+        return problem("Telegram refused the app keys. Copy both again from my.telegram.org and start over.")
+    except errors.FloodWaitError as exc:
+        return problem(f"Too many tries. Telegram asks you to wait {exc.seconds // 60 + 1} minutes.")
+    except errors.PhoneCodeExpiredError:
+        return problem("The code expired. Start over to get a new one.")
+    except errors.RPCError as exc:
+        return problem(f"Telegram answered: {exc}")
+    except (OSError, asyncio.TimeoutError):
+        return problem("No connection to Telegram. Check your internet (or VPN) and start over.")
+    finally:
+        await client.disconnect()
+    private_write(api_file, keys)
+    print(f"  ✔ signed in as {me.first_name or me.id}")
     owner_file = HOME / "owner.json"
     if not owner_file.exists():
-        print("\nOptional: your own personal Telegram account, so the assistant can send you")
-        print("reminders and files. Type your @username, or press Enter to skip.")
-        owner = input("Your @username: ").strip()
+        print("\n  Optional: your own personal @username, so the assistant can send you things.")
+        owner = input("  @username (Enter = skip): ").strip()
         if owner:
-            private_write(owner_file, {"owner": owner if owner.startswith("@") else "@" + owner})
-    print(f"\nDone. Everything is in {HOME}. Keep the session file private: it is the account.")
-    print("To log this computer out later: Telegram > Settings > Devices, end this session.")
+            private_write(owner_file, {"owner": "@" + owner.lstrip("@")})
+            print("  ✔ saved")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(main()))
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.exit(asyncio.run(main()))
+    except (KeyboardInterrupt, EOFError):
+        sys.exit(problem("stopped before finishing. Nothing is linked."))
