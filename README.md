@@ -29,3 +29,7 @@
 Put this folder in your skills folder (`~/.claude/skills/telegram-mcp/` or `~/.gemini/config/skills/telegram-mcp/`) and ask your assistant: "help me make Telegram a tool for you". `SKILL.md` walks it through setup step by step. Secrets are typed only into `account/login.py` or `bot/set_token.py`, never into the chat.
 
 License: MIT.
+
+## الموقع والتنزيل
+
+https://ghamine23.github.io/telegram-mcp/

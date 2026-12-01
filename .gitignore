@@ -8,5 +8,3 @@ calls.log
 .env
 __pycache__/
 *.pyc
-# Thmanyah fonts are used by the guide page but not redistributed here
-guide/fonts/

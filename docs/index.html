@@ -1,3 +1,13 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="MCP تيليجرام: أداة مفتوحة المصدر تصل مساعدك الذكي بتيليجرام، مع دليل عربي ومهارة للتنزيل.">
+<meta property="og:title" content="تيليجرام بيد مساعدك">
+<meta property="og:description" content="اجعل مساعد الذكاء الاصطناعي يعمل لك داخل تيليجرام">
+<meta property="og:url" content="https://ghamine23.github.io/telegram-mcp/">
+<style>*{box-sizing:border-box}html{color-scheme:dark}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>تيليجرام بيد مساعدك</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -395,6 +405,9 @@ footer{padding-block:40px 60px;border-top:1px solid var(--line);color:var(--mute
 .repo{margin-top:22px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:16px;padding:18px 22px;background:var(--panel)}
 .repo div{display:grid;gap:4px;min-width:0}.repo span{color:var(--soft);font-size:.95rem}
 </style>
+</head>
+<body>
+
 
 <header class="bar">
   <div class="wrap">
@@ -1118,11 +1131,11 @@ Your @username: <span class="a">@my_personal_account</span>
       <p class="lede">كل حزمة مهارة كاملة: مجلد تضعه في مجلد المهارات كما في الخطوة الأولى، فيرافقك المساعد في الإعداد من أوله. ولا تحتوي أي حزمة على مفاتيح أو حسابات أو بيانات لأي شخص.</p>
     </div>
     <div class="dl">
-      <article class="pkg main"><span class="tag">مقترحة</span><h3>الحزمة الكاملة</h3><p>المهارة مع أداة الحساب الخاص وأداة البوت. تختار الطريق مع المساعد، وتضيف الطريق الآخر متى شئت.</p><span class="size">ملف مضغوط، نحو ٢٠ كيلوبايت</span><button class="btn main" type="button" data-file="telegram-mcp.zip">نزّل الحزمة الكاملة</button></article>
-      <article class="pkg"><h3>حزمة الحساب الخاص</h3><p>المهارة مع أداة الحساب الخاص فقط، لمن يريد القدرات الكاملة.</p><span class="size">ملف مضغوط، نحو ١٤ كيلوبايت</span><button class="btn" type="button" data-file="telegram-mcp-account.zip">نزّل حزمة الحساب</button></article>
-      <article class="pkg"><h3>حزمة البوت</h3><p>المهارة مع أداة البوت فقط. لا تحتاج أي مكتبة إضافية، وإعدادها أبسط.</p><span class="size">ملف مضغوط، نحو ١٠ كيلوبايت</span><button class="btn" type="button" data-file="telegram-mcp-bot.zip">نزّل حزمة البوت</button></article>
+      <article class="pkg main"><span class="tag">مقترحة</span><h3>الحزمة الكاملة</h3><p>المهارة مع أداة الحساب الخاص وأداة البوت. تختار الطريق مع المساعد، وتضيف الطريق الآخر متى شئت.</p><span class="size">ملف مضغوط، نحو ٢٠ كيلوبايت</span><a class="btn main" href="telegram-mcp.zip" download>نزّل الحزمة الكاملة</a></article>
+      <article class="pkg"><h3>حزمة الحساب الخاص</h3><p>المهارة مع أداة الحساب الخاص فقط، لمن يريد القدرات الكاملة.</p><span class="size">ملف مضغوط، نحو ١٤ كيلوبايت</span><a class="btn" href="telegram-mcp-account.zip" download>نزّل حزمة الحساب</a></article>
+      <article class="pkg"><h3>حزمة البوت</h3><p>المهارة مع أداة البوت فقط. لا تحتاج أي مكتبة إضافية، وإعدادها أبسط.</p><span class="size">ملف مضغوط، نحو ١٠ كيلوبايت</span><a class="btn" href="telegram-mcp-bot.zip" download>نزّل حزمة البوت</a></article>
     </div>
-    <p class="status" id="dlStatus" role="status"></p>
+    <p class="status">بعد التنزيل: فُكّ ضغط الملف، وضع المجلد في مجلد المهارات كما في الخطوة الأولى.</p>
     <div class="repo">
       <div><b>المشروع مفتوح المصدر على جيت هب</b><span>الشيفرة كاملة، وتستطيع تنزيلها من هناك أيضًا، أو متابعة تحديثاتها، أو المساهمة فيها.</span></div>
       <a class="btn" href="https://github.com/GHamine23/telegram-mcp" target="_blank" rel="noopener"><bdi class="lt">github.com/GHamine23/telegram-mcp</bdi></a>
@@ -1259,29 +1272,9 @@ Your @username: <span class="a">@my_personal_account</span>
     parts.forEach(function(p){ p.hidden = p.getAttribute("data-for") !== a; });
   }); });
 
-  // downloads through the viewer's save capability
-  var status = document.getElementById("dlStatus"), dl = null;
-  var ready = window.claude && window.claude.use ? window.claude.use("downloads") : Promise.resolve(null);
-  ready.then(function(d){ dl = d;
-    if (!d) status.textContent = "التنزيل يعمل حين تفتح الصفحة في موقع كلود أو تطبيقه. افتحها من هناك لتنزيل الحزم.";
-  }).catch(function(){ status.textContent = "التنزيل غير متاح في هذا العرض."; });
-  document.querySelectorAll("[data-file]").forEach(function(b){ b.addEventListener("click", function(){
-    if (!dl) { status.textContent = "التنزيل يعمل حين تفتح الصفحة في موقع كلود أو تطبيقه."; return; }
-    var name = b.getAttribute("data-file");
-    status.textContent = "أجهّز الملف…";
-    fetch(name.replace(/\.zip$/, ".b64.txt")).then(function(r){ if (!r.ok) throw new Error("fetch"); return r.text(); })
-      .then(function(t){ var bin = atob(t.trim()), bytes = new Uint8Array(bin.length);
-        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        return dl.save({ filename: name, data: bytes }); })
-      .then(function(){ status.textContent = "نُزّل الملف. فُكّ ضغطه، وضع المجلد في مجلد المهارات كما في الخطوة الأولى."; })
-      .catch(function(e){
-        var code = e && e.code;
-        status.textContent = code === "declined" ? "ألغيت التنزيل. اضغط الزر مرة أخرى متى شئت."
-          : code === "rate_limited" ? "نافذة تنزيل مفتوحة بالفعل. أكملها أولًا."
-          : code === "host_unavailable" ? "هذا التطبيق لا يحفظ الملفات. افتح الصفحة في المتصفح أو على الحاسوب."
-          : "تعذّر التنزيل هنا. افتح الصفحة في المتصفح وحاول مرة أخرى.";
-      });
-  }); });
 })();
 
 </script>
+
+</body>
+</html>
