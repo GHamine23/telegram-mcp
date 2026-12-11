@@ -120,21 +120,29 @@ async def main():
     private_write(api_file, keys)
     print(f"  ✔ signed in as {me.first_name or me.id}")
     if RENDER:
-        return write_render(keys, text_login)
+        return write_render(keys, text_login, me)
     owner_file = HOME / "owner.json"
     if not owner_file.exists():
-        print("\n  Optional: your own personal @username, so the assistant can send you things.")
-        owner = input("  @username (Enter = skip): ").strip()
+        print("\n  Optional: YOUR OWN personal account (the one you use every day, not this one),")
+        print("  so the assistant can send you things.")
+        owner = input("  Your personal @username (Enter = skip): ").strip()
+        if owner and me.username and owner.lstrip("@").lower() == me.username.lower():
+            print("  ✖ That is the account you just signed in, not your personal one. Skipped.")
+            owner = ""
         if owner:
             private_write(owner_file, {"owner": "@" + owner.lstrip("@")})
             print("  ✔ saved")
     return 0
 
 
-def write_render(keys, text_login):
+def write_render(keys, text_login, me):
     import secrets
-    print("\n  Your own personal Telegram account, so the assistant can reach you (example @my_name).")
-    owner = input("  @username (Enter = skip): ").strip()
+    print("\n  YOUR OWN personal Telegram account: the one you use every day, NOT the account you just")
+    print("  signed in. The assistant sends your reminders and files there. Example: @my_name")
+    owner = input("  Your personal @username (Enter = skip): ").strip()
+    if owner and me.username and owner.lstrip("@").lower() == me.username.lower():
+        print("  ✖ That is the account you just signed in, not your personal one. Skipped; set it later.")
+        owner = ""
     values = {"TELEGRAM_MCP_API_ID": str(keys["api_id"]), "TELEGRAM_MCP_API_HASH": keys["api_hash"],
               "TELEGRAM_MCP_SESSION": text_login, "TELEGRAM_MCP_KEY": secrets.token_urlsafe(48),
               "TELEGRAM_MCP_OWNER": ("@" + owner.lstrip("@")) if owner else ""}
