@@ -10,6 +10,7 @@
     python3 setup.py disconnect           unlink from every app (keeps your login)
     python3 setup.py remote account       optional: prepare access from the internet
     python3 setup.py serve account        optional: run the internet version
+    python3 setup.py render               optional: a new login for a Render server (render.yaml)
 """
 
 import json
@@ -469,6 +470,8 @@ def main():
             good = status()
         elif action == "disconnect":
             good = disconnect()
+        elif action == "render":
+            good = install("account") and subprocess.run([str(PY), str(APP / "account" / "login.py"), "--render"]).returncode == 0
         elif action in actions and path in ("account", "bot", "both"):
             good = actions[action](path, apps) if action in ("login", "connect") else actions[action](path)
         else:

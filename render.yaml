@@ -1,0 +1,24 @@
+# One-click server on Render's free plan: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: telegram-mcp
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: python account/server.py --http
+    healthCheckPath: /health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: TELEGRAM_MCP_API_ID
+        sync: false
+      - key: TELEGRAM_MCP_API_HASH
+        sync: false
+      - key: TELEGRAM_MCP_SESSION
+        sync: false
+      - key: TELEGRAM_MCP_KEY
+        sync: false
+      - key: TELEGRAM_MCP_OWNER
+        sync: false
+      - key: TELEGRAM_MCP_GROQ_KEY
+        sync: false

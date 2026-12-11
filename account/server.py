@@ -40,9 +40,9 @@ OWNER_FILE = SECRETS / "owner.json"          # optional: {"owner": "@your_userna
 
 
 def owner():
-    """The person the account works for (their own personal account), if set in owner.json."""
+    """The person the account works for (their own personal account): TELEGRAM_MCP_OWNER or owner.json."""
     try:
-        value = json.loads(OWNER_FILE.read_text())["owner"]
+        value = os.environ.get("TELEGRAM_MCP_OWNER") or json.loads(OWNER_FILE.read_text())["owner"]
         return int(value) if str(value).lstrip("-").isdigit() else str(value)
     except (OSError, ValueError, KeyError, TypeError):
         return None
@@ -94,7 +94,7 @@ class Telegram:
         threading.Thread(target=self.loop.run_forever, daemon=True).start()
         self.client = None
         self.copy_dir = None
-        self.scope = {}             # variables kept between `run` calls
+        self.scopes = {}            # variables kept between `run` calls, one set per connected app
 
     def submit(self, coro, timeout):
         return asyncio.run_coroutine_threadsafe(coro, self.loop).result(timeout)
@@ -103,19 +103,27 @@ class Telegram:
         if self.client is not None and self.client.is_connected():
             return self.client
         from telethon import TelegramClient
-        if not SESSION_FILE.exists():
-            raise RuntimeError(f"no session file at {SESSION_FILE}")
-        keys = json.loads(API_FILE.read_text())
-        self.copy_dir = tempfile.mkdtemp(prefix="telegram-mcp-")
-        os.chmod(self.copy_dir, 0o700)
-        copy = Path(self.copy_dir) / "account.session"
-        shutil.copy2(SESSION_FILE, copy)
-        self.client = TelegramClient(str(copy), int(keys["api_id"]), str(keys["api_hash"]),
+        text_session = os.environ.get("TELEGRAM_MCP_SESSION", "").strip()
+        if text_session:              # internet mode: the login is a secret, not a file
+            from telethon.sessions import StringSession
+            session = StringSession(text_session)
+            keys = {"api_id": os.environ.get("TELEGRAM_MCP_API_ID"), "api_hash": os.environ.get("TELEGRAM_MCP_API_HASH")}
+        else:
+            if not SESSION_FILE.exists():
+                raise RuntimeError(f"no session file at {SESSION_FILE}")
+            keys = json.loads(API_FILE.read_text())
+            self.copy_dir = tempfile.mkdtemp(prefix="telegram-mcp-")
+            os.chmod(self.copy_dir, 0o700)
+            session = str(Path(self.copy_dir) / "account.session")
+            shutil.copy2(SESSION_FILE, session)
+        self.client = TelegramClient(session, int(keys["api_id"]), str(keys["api_hash"]),
                                      device_model="Telegram MCP (AI assistant)", flood_sleep_threshold=60)
         await self.client.connect()
         if not await self.client.is_user_authorized():
-            raise RuntimeError("Telegram no longer accepts the session file: run login.py again")
+            raise RuntimeError("Telegram no longer accepts this login: sign in again")
         DOWNLOADS.mkdir(parents=True, exist_ok=True)
+        if text_session:              # a fresh start knows nobody: learn the chats once
+            await self.client.get_dialogs(limit=300)
         return self.client
 
     def close(self):
@@ -189,7 +197,7 @@ class Telegram:
 
     # --- run ----------------------------------------------------------------
 
-    async def run(self, code: str) -> str:
+    async def run(self, code: str, sid: str = "") -> str:
         import telethon
         from telethon import errors, events, functions, types, utils
         client = await self.connect()
@@ -199,10 +207,10 @@ class Telegram:
             kw.pop("file", None)
             print(*args, file=printed, **kw)
 
-        scope = self.scope
+        scope = self.scopes.setdefault(sid, {})
         scope.update(client=client, telethon=telethon, functions=functions, types=types,
                      events=events, errors=errors, utils=utils, asyncio=asyncio,
-                     DOWNLOADS=DOWNLOADS, OWNER=owner(), print=_print, Path=Path, json=json, os=os)
+                     DOWNLOADS=DOWNLOADS, OWNER=owner(), FILE_LINK=file_link, print=_print, Path=Path, json=json, os=os)
         tree = ast.parse(code, mode="exec")
         if tree.body and isinstance(tree.body[-1], ast.Expr):
             last = tree.body[-1]
@@ -220,6 +228,16 @@ class Telegram:
 
 
 TG = Telegram()
+PUBLIC_URL = os.environ.get("TELEGRAM_MCP_PUBLIC_URL") or os.environ.get("RENDER_EXTERNAL_URL") or ""
+
+
+def file_link(path) -> str:
+    """Internet mode: a link the owner's own tools can fetch with the access key."""
+    name = Path(str(path)).name
+    if not (Path(str(path)).resolve().parent == DOWNLOADS.resolve() and PUBLIC_URL):
+        return str(path)
+    from urllib.parse import quote
+    return f"{PUBLIC_URL.rstrip('/')}/files/{quote(name)}"
 
 
 _whisper = {}
@@ -242,11 +260,40 @@ def read_audio(src: Path):
     return np.concatenate(parts).astype(np.float32) / 32768.0
 
 
+def transcribe_groq(src: Path, language: str, key: str) -> str:
+    """Internet mode: Whisper large-v3 at Groq (free tier), for servers too small to run it."""
+    import urllib.error
+    import urllib.request
+    import uuid
+    boundary = uuid.uuid4().hex
+    fields = {"model": os.environ.get("TELEGRAM_MCP_GROQ_MODEL", "whisper-large-v3"), "response_format": "text",
+              "temperature": "0"}
+    if language:
+        fields["language"] = language
+    body = b"".join(f"--{boundary}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode()
+                    for k, v in fields.items())
+    name = src.name if src.suffix else src.name + ".ogg"
+    body += (f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{name}\"\r\n"
+             "Content-Type: application/octet-stream\r\n\r\n").encode() + src.read_bytes() + f"\r\n--{boundary}--\r\n".encode()
+    req = urllib.request.Request("https://api.groq.com/openai/v1/audio/transcriptions", data=body,
+                                 headers={"Authorization": f"Bearer {key}",
+                                          "Content-Type": f"multipart/form-data; boundary={boundary}"})
+    try:
+        with urllib.request.urlopen(req, timeout=300) as r:
+            return r.read().decode("utf-8", "replace").strip()
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", "replace")[:300]
+        raise RuntimeError(f"Groq answered {exc.code}: {detail}") from None
+
+
 def transcribe(path: str, language: str = "") -> str:
-    """Optional: needs `pip install faster-whisper` in the same environment."""
+    """faster-whisper on this computer, or Groq when TELEGRAM_MCP_GROQ_KEY is set (internet mode)."""
     src = Path(path).expanduser()
     if not src.is_file():
         raise ValueError(f"no file at {src}")
+    groq = os.environ.get("TELEGRAM_MCP_GROQ_KEY", "").strip()
+    if groq:
+        return transcribe_groq(src, language, groq)
     try:
         from faster_whisper import WhisperModel
     except ImportError:
@@ -314,6 +361,8 @@ Fast path, one `run` call for most jobs:
   send or remind: await client.send_message(OWNER, text, file=path_or_None, schedule=datetime_or_None)
   a channel: [(m.id, m.date.isoformat(), m.text) async for m in client.iter_messages("@name", limit=20)]
   voice note: download it, then call transcribe on the file.
+On a server (internet mode) FILE_LINK(path) turns a downloaded file into a link that the owner's own tools
+fetch with the same access key, for example to transcribe it on their computer.
 Use api_search and api_call only for what the friendly client methods do not cover."""
 
 TOOLS = [
@@ -372,14 +421,14 @@ TOOLS = [
 ]
 
 
-def call_tool(name: str, args: dict) -> str:
+def call_tool(name: str, args: dict, sid: str = "") -> str:
     if name == "api_search":
         return api_search(args.get("query", ""), args.get("limit", 25))
     if name == "api_call":
         return TG.submit(TG.api_call(str(args.get("method", "")), args.get("params") or {}), 600)
     if name == "run":
         timeout = max(5, min(int(args.get("timeout_seconds") or 600), 7200))
-        return TG.submit(asyncio.wait_for(TG.run(str(args.get("code", ""))), timeout), timeout + 5)
+        return TG.submit(asyncio.wait_for(TG.run(str(args.get("code", "")), sid), timeout), timeout + 5)
     if name == "transcribe":
         return transcribe(str(args.get("path", "")), str(args.get("language") or ""))
     raise ValueError(f"unknown tool {name}")
@@ -396,66 +445,74 @@ def send(msg: dict) -> None:
 
 
 CALL_LOG = SECRETS / "calls.log"
-CLIENT = {"name": "?"}
 
 
-def log_call(name: str, args: dict, ok: bool, seconds: float) -> None:
+def log_call(app: str, name: str, args: dict, ok: bool, seconds: float) -> None:
     """One line per call: when, which app, which tool, ok or not. No message texts."""
+    what = str(args.get("method", "")) if name == "api_call" else (
+        f"{len(str(args.get('code', '')))} chars of code" if name == "run" else "")
+    line = (f"{datetime.datetime.now().isoformat(timespec='seconds')} {app} {name} "
+            f"{'ok' if ok else 'error'} {seconds:.1f}s {what}\n")
+    if os.environ.get("TELEGRAM_MCP_SESSION"):
+        print(line, end="", file=sys.stderr, flush=True)      # internet mode: the host's log
+        return
     try:
-        what = str(args.get("method", "")) if name == "api_call" else (
-            f"{len(str(args.get('code', '')))} chars of code" if name == "run" else "")
         fd = os.open(CALL_LOG, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
-        line = (f"{datetime.datetime.now().isoformat(timespec='seconds')} {CLIENT['name']} {name} "
-                f"{'ok' if ok else 'error'} {seconds:.1f}s {what}\n")
         os.write(fd, line.encode())
         os.close(fd)
     except OSError:
         pass
 
 
-def handle_call(msg_id, params: dict) -> None:
+def tool_answer(msg_id, params: dict, ctx: dict) -> dict:
     import time
     name = params.get("name")
     args = params.get("arguments") if isinstance(params.get("arguments"), dict) else {}
     started = time.monotonic()
     try:
-        text, error = cut(call_tool(str(name), args)), False
+        text, error = cut(call_tool(str(name), args, ctx.get("sid", ""))), False
     except Exception as exc:   # the error goes back to the model, which can correct itself
         tb = traceback.format_exception(type(exc), exc, exc.__traceback__)
         text, error = cut(f"{type(exc).__name__}: {exc}\n" + "".join(tb[-3:]), 6000), True
-    log_call(str(name), args, not error, time.monotonic() - started)
-    send({"jsonrpc": "2.0", "id": msg_id, "result": {"content": [{"type": "text", "text": text}], "isError": error}})
+    log_call(ctx.get("app", "?"), str(name), args, not error, time.monotonic() - started)
+    return {"jsonrpc": "2.0", "id": msg_id, "result": {"content": [{"type": "text", "text": text}], "isError": error}}
 
 
-def handle(msg: dict) -> None:
+def answer(msg: dict, ctx: dict):
+    """One JSON-RPC message -> its answer (None for notifications). tools/call is answered by tool_answer."""
     method, msg_id = msg.get("method"), msg.get("id")
     params = msg.get("params") if isinstance(msg.get("params"), dict) else {}
     if "id" not in msg or not isinstance(method, str):
-        return
+        return None
     if method == "initialize":
         info = params.get("clientInfo") if isinstance(params.get("clientInfo"), dict) else {}
-        CLIENT["name"] = str(info.get("name", "?")).replace(" ", "_")[:40]
+        ctx["app"] = str(info.get("name", "?")).replace(" ", "_")[:40]
         asked = params.get("protocolVersion")
         result = {"protocolVersion": asked if asked in PROTOCOLS else PROTOCOLS[0],
                   "capabilities": {"tools": {}},
-                  "serverInfo": {"name": "telegram-mcp", "version": "1.0"},
+                  "serverInfo": {"name": "telegram-mcp", "version": "1.1"},
                   "instructions": INSTRUCTIONS.format(owner=owner() or "not set")}
-        send({"jsonrpc": "2.0", "id": msg_id, "result": result})
-    elif method == "ping":
-        send({"jsonrpc": "2.0", "id": msg_id, "result": {}})
-    elif method == "tools/list":
-        send({"jsonrpc": "2.0", "id": msg_id, "result": {"tools": TOOLS}})
-    elif method == "tools/call":
-        threading.Thread(target=handle_call, args=(msg_id, params), daemon=True).start()
-    elif method in ("prompts/list", "resources/list", "resources/templates/list"):
+        return {"jsonrpc": "2.0", "id": msg_id, "result": result}
+    if method == "ping":
+        return {"jsonrpc": "2.0", "id": msg_id, "result": {}}
+    if method == "tools/list":
+        return {"jsonrpc": "2.0", "id": msg_id, "result": {"tools": TOOLS}}
+    if method == "tools/call":
+        return tool_answer(msg_id, params, ctx)
+    if method in ("prompts/list", "resources/list", "resources/templates/list"):
         key = {"prompts/list": "prompts", "resources/list": "resources"}.get(method, "resourceTemplates")
-        send({"jsonrpc": "2.0", "id": msg_id, "result": {key: []}})
-    else:
-        send({"jsonrpc": "2.0", "id": msg_id, "error": {"code": -32601, "message": "Method not found"}})
+        return {"jsonrpc": "2.0", "id": msg_id, "result": {key: []}}
+    return {"jsonrpc": "2.0", "id": msg_id, "error": {"code": -32601, "message": "Method not found"}}
 
 
 def main() -> None:
+    if "--http" in sys.argv:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from http_server import serve
+        serve(answer, TG, DOWNLOADS)
+        return
     sys.stdout = sys.stderr          # nothing but MCP answers may reach the real stdout
+    ctx = {"app": "?", "sid": ""}
     try:
         for line in sys.stdin.buffer:
             line = line.strip()
@@ -467,8 +524,14 @@ def main() -> None:
                 send({"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}})
                 continue
             for item in msg if isinstance(msg, list) else [msg]:
-                if isinstance(item, dict):
-                    handle(item)
+                if not isinstance(item, dict):
+                    continue
+                if item.get("method") == "tools/call" and "id" in item:
+                    threading.Thread(target=lambda m=item: send(answer(m, ctx)), daemon=True).start()
+                else:
+                    reply = answer(item, ctx)
+                    if reply:
+                        send(reply)
     finally:
         TG.close()
 
