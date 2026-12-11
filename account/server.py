@@ -353,6 +353,8 @@ memory or earlier conversations.
 or a bot, collect files), suggest it or use it.
 - The owner's own account: {owner} (OWNER in `run`; None if not set). 'me' is this account's own Saved
 Messages. Messages the owner sends to this account are in the chat with OWNER.
+- To-do lists (checklists) need Telegram Premium on this account: check `(await client.get_me()).premium`. Without it,
+send a poll instead (multiple choice lets the owner tick several items); polls work in private chats too.
 - Before anything public or hard to undo (posting in a group or channel, deleting, leaving, changing
 the profile), say what you are about to do unless the user already asked for exactly that.
 Fast path, one `run` call for most jobs:
