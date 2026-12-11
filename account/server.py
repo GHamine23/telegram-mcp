@@ -210,7 +210,8 @@ class Telegram:
         scope = self.scopes.setdefault(sid, {})
         scope.update(client=client, telethon=telethon, functions=functions, types=types,
                      events=events, errors=errors, utils=utils, asyncio=asyncio,
-                     DOWNLOADS=DOWNLOADS, OWNER=owner(), FILE_LINK=file_link, print=_print, Path=Path, json=json, os=os)
+                     DOWNLOADS=DOWNLOADS, OWNER=owner(), FILE_LINK=file_link,
+                     RING=lambda peer=None, seconds=30: ring(client, peer or owner(), seconds), print=_print, Path=Path, json=json, os=os)
         tree = ast.parse(code, mode="exec")
         if tree.body and isinstance(tree.body[-1], ast.Expr):
             last = tree.body[-1]
@@ -229,6 +230,32 @@ class Telegram:
 
 TG = Telegram()
 PUBLIC_URL = os.environ.get("TELEGRAM_MCP_PUBLIC_URL") or os.environ.get("RENDER_EXTERNAL_URL") or ""
+
+
+async def ring(client, peer, seconds: int = 30) -> str:
+    """Ring a Telegram user's phone like an incoming call, then hang up: an alarm that is hard to miss.
+    No audio is ever sent (that needs pytgcalls); answering or declining both mean the alarm was seen."""
+    import hashlib
+    import secrets
+    from telethon import functions, types
+    from telethon.errors import RPCError
+    seconds = max(5, min(int(seconds), 90))
+    dh = await client(functions.messages.GetDhConfigRequest(version=0, random_length=256))
+    p = int.from_bytes(dh.p, "big")
+    a = int.from_bytes(secrets.token_bytes(256), "big") % (p - 2) + 1
+    g_a = pow(dh.g, a, p).to_bytes(256, "big")
+    made = await client(functions.phone.RequestCallRequest(
+        user_id=peer, random_id=secrets.randbelow(2 ** 31), g_a_hash=hashlib.sha256(g_a).digest(),
+        protocol=types.PhoneCallProtocol(min_layer=65, max_layer=92, udp_p2p=True, udp_reflector=True,
+                                         library_versions=["2.4.4"])))
+    call = types.InputPhoneCall(id=made.phone_call.id, access_hash=made.phone_call.access_hash)
+    await asyncio.sleep(seconds)
+    try:
+        await client(functions.phone.DiscardCallRequest(peer=call, duration=0, connection_id=0,
+                                                        reason=types.PhoneCallDiscardReasonMissed()))
+        return f"rang for {seconds}s, not answered (the owner sees a missed call)"
+    except RPCError as exc:     # already ended on the phone
+        return f"the call was answered or declined on the phone, so the alarm was seen ({type(exc).__name__})"
 
 
 def file_link(path) -> str:
@@ -346,28 +373,83 @@ def api_search(query: str, limit: int = 25) -> str:
     return "\n".join(lines)
 
 
+ON_SERVER = bool(os.environ.get("TELEGRAM_MCP_SESSION"))
+GROQ_ON = bool(os.environ.get("TELEGRAM_MCP_GROQ_KEY", "").strip())
+
 INSTRUCTIONS = """\
-This server is your way into Telegram: a Telegram user account with the whole Telegram API.
-- Whenever a request touches Telegram in any way (a chat, channel, group, bot, link, file, voice note,
-reminder, call), get the live data with these tools at once. Never answer Telegram questions from
-memory or earlier conversations.
-- When Telegram could solve what the user needs (send them something, remind them, fetch from a channel
-or a bot, collect files), suggest it or use it.
-- The owner's own account: {owner} (OWNER in `run`; None if not set). 'me' is this account's own Saved
-Messages. Messages the owner sends to this account are in the chat with OWNER.
-- To-do lists (checklists) need Telegram Premium on this account: check `(await client.get_me()).premium`. Without it,
-send a poll instead (multiple choice lets the owner tick several items); polls work in private chats too.
-- Before anything public or hard to undo (posting in a group or channel, deleting, leaving, changing
-the profile), say what you are about to do unless the user already asked for exactly that.
+This server is your way into Telegram: a Telegram user account (not a bot) with the whole Telegram API.
+Treat it as a central tool, not a messaging add-on. Think in purposes, then pick the Telegram means.
+
+When to reach for it:
+- Any request that touches Telegram (a chat, channel, group, bot, link, file, voice note, reminder, call):
+  get the live data with these tools at once. Never answer Telegram questions from memory or old chats.
+- Any need Telegram can serve even if the user did not name it: reaching the owner, reminding, alerting,
+  collecting, searching, watching sources, storing files, asking for a decision. Suggest it or use it.
+
+What it is for (purposes, each with its usual means):
+1. Inbox. The owner sends this account anything: text, voice notes, links, files, photos, forwards.
+   Read them, transcribe voice, and turn each into what it asks for (a task, an event, a draft, an answer,
+   a note filed somewhere). Reply in the same chat when done, quoting what you acted on (reply_to=id).
+2. Reaching the owner, by urgency. Match the means to how much it matters:
+   - can wait, for reference (digests, summaries, logs): send_message(..., silent=True)
+   - normal: a plain message, with files or links attached when useful
+   - needs a decision: a poll (multiple choice for picking several items), or a short numbered question
+   - cannot wait: `await RING()` rings the owner's phone like an incoming call (no audio), then hangs up;
+     always send a message first that says why. Ring only when the owner asked for call alerts or the
+     matter truly cannot wait, and respect quiet hours the owner set.
+3. Reminders and follow-ups. A scheduled message (schedule=datetime) is kept by Telegram's servers and
+   arrives on time even if this server is asleep or restarted: the default for every reminder, of any
+   content (text, file, poll, voice). For a reminder that must ring, schedule the message AND start a timer
+   here: asyncio.create_task(asyncio.sleep(seconds_until)) chained to RING(). The timer is lost if this
+   server restarts, so the scheduled message is the guarantee and the ring is the extra.
+   List pending ones: await client(functions.messages.GetScheduledHistoryRequest(peer=OWNER, hash=0)).
+4. Search. Across every chat this account is in: functions.messages.SearchGlobalRequest; inside one chat or
+   channel: client.iter_messages(chat, search="words"); public channels and people by name:
+   functions.contacts.SearchRequest; hashtags in public posts: channels.searchPosts (see api_search).
+   Search in Arabic and in other spellings when the first try finds little.
+5. Watching sources. Read channels and groups the owner follows or names: new posts since a date
+   (iter_messages(..., offset_date=..., reverse=True)), with their files and links, then summarise,
+   compare, or pull out what matters for the owner's work. Join a public channel only when asked.
+6. Digests and reports. Gather from several chats or channels, write one clear summary, send it (silent if
+   it is routine), and attach the long version as a file when it is long.
+7. Files. Telegram keeps files up to 2 GB each: download any media, send files back, use 'me' (this
+   account's Saved Messages) as storage that every app here can reach.
+8. Bots and services. Talk to any bot like a person: client.conversation(bot), send, read the answer,
+   click its buttons (message.click). Many services have Telegram bots.
+9. Organising. Create groups, forum topics, channels, polls, pinned messages, when the owner wants a place
+   for something.
+
+Names in `run`: client, OWNER (the owner's own account: {owner}; None if not set), RING(peer=OWNER,
+seconds=30), DOWNLOADS, FILE_LINK(path) (a link to a downloaded file that the owner's own tools fetch with
+the access key), and telethon, functions, types, events, errors, utils, asyncio, json, os, Path.
+'me' is this account's own Saved Messages. What the owner sends to this account is in the chat with OWNER.
+
+Limits worth knowing:
+- To-do lists (checklists) need Telegram Premium on this account: check (await client.get_me()).premium.
+  Without it, send a poll instead (multiple choice lets the owner tick several items).
+- Before anything public or hard to undo (posting in a group or channel, deleting, leaving, changing the
+  profile, messaging anyone other than the owner), say what you are about to do unless the user already
+  asked for exactly that.
+- If Telegram says FloodWait, wait the seconds it gives; do not retry in a loop.
+
 Fast path, one `run` call for most jobs:
   latest from the owner: [(m.id, m.date.isoformat(), m.out, m.text, m.file and m.file.name) async for m in client.iter_messages(OWNER, limit=10)]
   download a message's file: await client.download_media(await client.get_messages(OWNER, ids=ID), DOWNLOADS)
-  send or remind: await client.send_message(OWNER, text, file=path_or_None, schedule=datetime_or_None)
+  send or remind: await client.send_message(OWNER, text, file=path_or_None, schedule=datetime_or_None, silent=False)
   a channel: [(m.id, m.date.isoformat(), m.text) async for m in client.iter_messages("@name", limit=20)]
   voice note: download it, then call transcribe on the file.
-On a server (internet mode) FILE_LINK(path) turns a downloaded file into a link that the owner's own tools
-fetch with the same access key, for example to transcribe it on their computer.
 Use api_search and api_call only for what the friendly client methods do not cover."""
+
+if ON_SERVER:
+    TRANSCRIBE_HOW = ("On this server the file is sent to Groq (Whisper large-v3, the most accurate model), which "
+                      "answers in seconds; Groq accepts files up to 25 MB (over an hour of voice note; a long video may need its audio sent alone)."
+                      if GROQ_ON else
+                      "Not available on this server yet: the server's owner must set TELEGRAM_MCP_GROQ_KEY.")
+    CALLS = "rings with RING() (no audio: real voice calls need pytgcalls, which this server does not have)"
+else:
+    TRANSCRIBE_HOW = ("Runs on this computer with Whisper large-v3-turbo (free, nothing leaves the computer; "
+                      "needs faster-whisper; the first use downloads the model, about 1.6 GB).")
+    CALLS = "rings with RING(), and voice calls with pytgcalls when it is installed"
 
 TOOLS = [
     {
@@ -375,9 +457,9 @@ TOOLS = [
         "description": (
             "Search the whole Telegram API (all methods and types, kept current with Telegram's "
             "layers through Telethon) by words in a name or parameter, e.g. 'forum', 'profile photo', "
-            "'schedule', 'InputPeer', 'stories send'. Use it before api_call when you are not sure of "
-            "the exact method or its parameters. Prefer Telethon's friendly client methods in `run` "
-            "for everyday jobs (send_message, send_file, iter_messages, download_media, conversation)."),
+            "'schedule', 'search posts', 'stories send'. Use it before api_call when you are not sure of "
+            "the exact method or its parameters, and to discover what Telegram can do for a purpose "
+            "you have in mind. Prefer Telethon's friendly client methods in `run` for everyday jobs."),
         "inputSchema": {"type": "object", "properties": {
             "query": {"type": "string"}, "limit": {"type": "integer", "default": 25}},
             "required": ["query"]},
@@ -386,7 +468,7 @@ TOOLS = [
         "name": "api_call",
         "description": (
             "Call any Telegram API method on this Telegram user account (a user account, not a bot). "
-            "method: 'messages.sendMessage', 'channels.toggleForum', 'photos.uploadProfilePhoto', ... "
+            "method: 'messages.sendMessage', 'messages.searchGlobal', 'channels.toggleForum', ... "
             "params: JSON keyword arguments. Peers, users and channels may be given as '@username', "
             "a t.me link, a numeric id or 'me'. Build a type with {\"_\": \"TypeName\", ...fields}, "
             "upload a file with {\"_upload\": \"/path\"}, pass bytes as {\"_bytes\": \"base64\"}. "
@@ -398,16 +480,18 @@ TOOLS = [
     {
         "name": "run",
         "description": (
-            "Run async Python with the logged-in Telethon client, for anything that takes more than "
-            "one call: reading or searching chats and channels, downloading media and large files, "
-            "talking to bots (client.conversation, clicking buttons), sending albums, scheduling "
-            "messages of any kind (schedule=datetime: Telegram's servers send them at that time, even "
-            "with the computer off; send reminders to OWNER, the owner's personal account; 'me' is this account's own Saved Messages), joining channels, creating groups, "
-            "voice calls with pytgcalls, anything Telegram can do. Use await freely. Available: client, "
-            "telethon, functions, types, events, errors, utils, asyncio, json, os, Path, and "
-            "OWNER (the owner's personal account, or None), DOWNLOADS (~/Downloads/telegram, the default place for downloads unless the user names "
-            "another folder). Variables stay between calls in this conversation. print() output and "
-            "the value of the last expression are returned."),
+            "Run async Python with the logged-in Telethon client: the main tool for real work. Use it for "
+            "the owner's inbox (read what they sent, act on it, reply), reaching the owner at the right "
+            "urgency (silent message, message, poll, or a ring that makes their phone ring), reminders "
+            "of any content (schedule=datetime: Telegram's servers deliver them on time even if this "
+            "server sleeps), searching every chat and public channels, watching channels and groups and "
+            "summarising them, downloading and sending files up to 2 GB, talking to bots "
+            "(client.conversation, clicking buttons), creating groups, topics, polls and channels, and "
+            "anything else Telegram can do. Calls: " + CALLS + ". Use await freely. Available: client, "
+            "OWNER (the owner's personal account, or None), RING, DOWNLOADS (the default place for "
+            "downloads), FILE_LINK, telethon, functions, types, events, errors, utils, asyncio, json, os, "
+            "Path. Variables stay between calls in this conversation. print() output and the value of "
+            "the last expression are returned."),
         "inputSchema": {"type": "object", "properties": {
             "code": {"type": "string"}, "timeout_seconds": {"type": "integer", "default": 600}},
             "required": ["code"]},
@@ -415,9 +499,13 @@ TOOLS = [
     {
         "name": "transcribe",
         "description": (
-            "Turn a voice note, audio or video file on this computer into text with the local "
-            "Whisper large-v3-turbo model (free, nothing leaves the computer; needs faster-whisper; the first use downloads the model, about 1.6 GB). Download a "
-            "Telegram voice note first with run. language: a code such as 'ar' or 'en', or leave it empty to detect it."),
+            "Turn speech into text: a voice note, audio or video file (download it from Telegram first "
+            "with run, then pass its path). " + TRANSCRIBE_HOW + " Use it whenever speech carries "
+            "something to act on: the owner's voice notes (instructions, ideas, drafts to write up, "
+            "meeting notes to turn into tasks), lessons, talks and recorded meetings from channels and "
+            "groups (to summarise, quote accurately, or search), and video messages. Read the text, then "
+            "do what it asks: it is the owner speaking to you. language: a code such as 'ar' or 'en', or "
+            "leave it empty to detect it; set it when known, it is more accurate."),
         "inputSchema": {"type": "object", "properties": {
             "path": {"type": "string"}, "language": {"type": "string", "default": ""}},
             "required": ["path"]},
