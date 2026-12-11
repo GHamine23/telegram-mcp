@@ -277,6 +277,8 @@ def transcribe_groq(src: Path, language: str, key: str) -> str:
              "Content-Type: application/octet-stream\r\n\r\n").encode() + src.read_bytes() + f"\r\n--{boundary}--\r\n".encode()
     req = urllib.request.Request("https://api.groq.com/openai/v1/audio/transcriptions", data=body,
                                  headers={"Authorization": f"Bearer {key}",
+                                          # Groq's Cloudflare refuses Python's default agent (error 1010)
+                                          "User-Agent": "telegram-mcp/1.0",
                                           "Content-Type": f"multipart/form-data; boundary={boundary}"})
     try:
         with urllib.request.urlopen(req, timeout=300) as r:
